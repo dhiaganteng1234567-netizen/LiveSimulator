@@ -1,35 +1,23 @@
-export const GAME_NAME = "LIFE SIMULATOR MMO";
+import { GAME_CURRENCY } from "@/lib/config";
 
-export const GAME_VERSION = "0.0.1";
+export function formatCredits(amount: number): string {
+  const safeAmount = Number.isFinite(amount)
+    ? Math.max(0, Math.trunc(amount))
+    : 0;
 
-export const GAME_CURRENCY = "LSC";
+  const formatted = new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 0
+  }).format(safeAmount);
 
-export const GAME_DESCRIPTION =
-  "An online modern life simulation game.";
-
-export interface SupabasePublicConfig {
-  url: string;
-  publishableKey: string;
+  return `${formatted} ${GAME_CURRENCY}`;
 }
 
-export function getSupabasePublicConfig():
-  | SupabasePublicConfig
-  | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-
-  const publishableKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
-
-  if (!url || !publishableKey) {
-    return null;
-  }
-
-  return {
-    url,
-    publishableKey
-  };
+export function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase();
 }
 
-export function isSupabaseConfigured(): boolean {
-  return getSupabasePublicConfig() !== null;
+export function isValidUsername(username: string): boolean {
+  return /^[a-z0-9_]{3,20}$/.test(
+    normalizeUsername(username)
+  );
 }
