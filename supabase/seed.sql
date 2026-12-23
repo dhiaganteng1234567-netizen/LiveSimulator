@@ -1,0 +1,8 @@
+-- LIFE SIMULATOR MMO
+-- VERSION 0.0.1
+--
+-- This project does not create fake player accounts.
+-- No sample balance, character, XP or level data.
+--
+-- Static game catalogues will be introduced
+-- through their respective PART migrations.
