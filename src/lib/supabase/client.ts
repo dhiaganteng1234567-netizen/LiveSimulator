@@ -1,23 +1,20 @@
-import { GAME_CURRENCY } from "@/lib/config";
+import { createBrowserClient } from "@supabase/ssr";
 
-export function formatCredits(amount: number): string {
-  const safeAmount = Number.isFinite(amount)
-    ? Math.max(0, Math.trunc(amount))
-    : 0;
+import type { Database } from "@/types/database";
 
-  const formatted = new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits: 0
-  }).format(safeAmount);
+import { getSupabasePublicConfig } from "@/lib/config";
 
-  return `${formatted} ${GAME_CURRENCY}`;
-}
+export function createClient() {
+  const config = getSupabasePublicConfig();
 
-export function normalizeUsername(username: string): string {
-  return username.trim().toLowerCase();
-}
+  if (!config) {
+    throw new Error(
+      "Supabase belum dikonfigurasi. Periksa file .env.local."
+    );
+  }
 
-export function isValidUsername(username: string): boolean {
-  return /^[a-z0-9_]{3,20}$/.test(
-    normalizeUsername(username)
+  return createBrowserClient<Database>(
+    config.url,
+    config.publishableKey
   );
 }
