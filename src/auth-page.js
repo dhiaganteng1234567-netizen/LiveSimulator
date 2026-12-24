@@ -12,6 +12,12 @@ import {
 
 const pageType = document.body.dataset.page;
 const messageElement = document.querySelector("#auth-message");
+const captchaStylesheet = document.createElement("link");
+
+captchaStylesheet.rel = "stylesheet";
+captchaStylesheet.href = "/src/auth-extra.css";
+
+document.head.appendChild(captchaStylesheet);
 
 function navigate(path) {
   window.location.assign(new URL(path, APP_URL).toString());
