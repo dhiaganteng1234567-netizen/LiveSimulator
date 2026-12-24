@@ -2,259 +2,272 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1220">
-  <meta
-    name="description"
-    content="LIFE SIMULATOR MMO — bangun kehidupanmu di dunia modern multiplayer."
-  >
-
+  <meta name="description" content="LIFE SIMULATOR MMO — bangun kehidupanmu di dunia modern.">
   <title>LIFE SIMULATOR MMO</title>
-
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
   <script type="module" src="/src/app.js"></script>
 </head>
 
-<body>
-  <div class="page-shell">
-
-    <header class="topbar">
+<body data-page="home">
+  <div class="site-shell">
+    <header class="site-header">
       <a class="brand" href="/" aria-label="LIFE SIMULATOR MMO">
-        <span class="brand-mark">
-          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path
-              d="M16 3.5L27 9.75V22.25L16 28.5L5 22.25V9.75L16 3.5Z"
-              stroke="currentColor"
-              stroke-width="2"
-            />
-            <path
-              d="M11 10V22H21"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-
-        <span class="brand-text">
+        <img src="/logo.svg" alt="">
+        <span class="brand-name">
           <strong>LIFE SIMULATOR</strong>
-          <small>MMO</small>
+          <small>MULTIPLAYER WORLD</small>
         </span>
       </a>
 
-      <div class="topbar-right">
-        <span class="world-label">
-          <span class="world-dot"></span>
-          MODERN WORLD
-        </span>
-        <span class="version-label">v0.0.1</span>
-      </div>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a class="nav-explore" href="#features">Jelajahi fitur</a>
+        <a class="nav-login" data-login-link href="/login/">Login</a>
+        <a class="button button-primary nav-register" data-register-link href="/register/">
+          Buat akun
+        </a>
+      </nav>
     </header>
 
     <main>
-      <section class="hero">
-        <div class="hero-copy">
+      <section class="hero-section">
+        <div class="hero-content">
           <div class="eyebrow">
-            <span class="eyebrow-line"></span>
-            ONLINE LIFE SIMULATION
+            <span class="eyebrow-dot"></span>
+            YOUR LIFE. YOUR CHOICES.
           </div>
 
           <h1>
-            Bangun hidupmu.<br>
-            <span>Tentukan jalanmu.</span>
+            Bangun kehidupanmu.
+            <span>Tulis ceritamu sendiri.</span>
           </h1>
 
           <p class="hero-description">
-            Mulai dari satu karakter dan kembangkan kehidupanmu di dunia
-            modern. Belajar, bekerja, membangun bisnis, memiliki aset,
-            dan berinteraksi dengan pemain lain.
+            Mulai dari karakter baru dan bangun kehidupan di dunia modern.
+            Belajar, bekerja, mengembangkan bisnis, memiliki aset,
+            dan bertemu pemain dari seluruh dunia.
           </p>
 
           <div class="hero-actions">
-            <a class="primary-link" href="#connection">
-              Lihat status koneksi
-              <span aria-hidden="true">↗</span>
+            <a class="button button-primary button-large" data-login-link href="/login/">
+              Login
+              <span aria-hidden="true">→</span>
             </a>
 
-            <a class="secondary-link" href="#features">
-              Jelajahi fitur
+            <a class="button button-outline button-large" data-register-link href="/register/">
+              Buat akun
             </a>
           </div>
 
-          <div class="hero-note">
-            <span class="note-icon">◆</span>
-            Perkembangan ditentukan oleh aktivitas pemain, bukan waktu.
+          <a class="explore-link" href="#features">
+            Jelajahi fitur
+            <span aria-hidden="true">↓</span>
+          </a>
+
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <span class="highlight-icon">◈</span>
+              <span>Character Progression</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-icon">⌂</span>
+              <span>Modern Life Simulation</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-icon">◎</span>
+              <span>Online Multiplayer</span>
+            </div>
           </div>
         </div>
 
-        <div class="hero-visual" aria-label="Ilustrasi karakter game">
-          <div class="visual-glow"></div>
-          <div class="visual-grid"></div>
+        <div class="hero-art">
+          <div class="art-backdrop"></div>
+          <div class="art-grid"></div>
 
-          <div class="character-card">
-            <div class="character-card-top">
-              <span class="card-kicker">YOUR NEXT CHAPTER</span>
-              <span class="card-symbol">LS</span>
-            </div>
+          <div class="art-orbit orbit-a"></div>
+          <div class="art-orbit orbit-b"></div>
 
-            <div class="character-art">
-              <div class="art-ring art-ring-one"></div>
-              <div class="art-ring art-ring-two"></div>
-
-              <div class="avatar-shape">
-                <div class="avatar-head"></div>
-                <div class="avatar-body"></div>
-              </div>
-
-              <span class="orbit orbit-one"></span>
-              <span class="orbit orbit-two"></span>
-              <span class="orbit orbit-three"></span>
-            </div>
-
-            <div class="character-card-bottom">
+          <div class="world-card">
+            <div class="world-card-header">
               <div>
-                <span class="card-kicker">LIFE PROFILE</span>
-                <h2>Karakter baru</h2>
+                <span class="micro-label">LIFE SIMULATOR</span>
+                <strong>YOUR WORLD</strong>
+              </div>
+              <span class="world-card-mark">LS</span>
+            </div>
+
+            <div class="world-illustration">
+              <div class="city-building building-one"></div>
+              <div class="city-building building-two"></div>
+              <div class="city-building building-three"></div>
+              <div class="city-building building-four"></div>
+              <div class="city-ground"></div>
+
+              <div class="person-figure">
+                <div class="person-head"></div>
+                <div class="person-torso"></div>
+                <div class="person-leg leg-left"></div>
+                <div class="person-leg leg-right"></div>
               </div>
 
-              <span class="new-character-tag">NEW LIFE</span>
+              <span class="art-star star-one">✦</span>
+              <span class="art-star star-two">✦</span>
+            </div>
+
+            <div class="world-card-footer">
+              <div>
+                <span class="micro-label">A NEW JOURNEY</span>
+                <strong>Mulai dari sini.</strong>
+              </div>
+              <span class="world-arrow">↗</span>
             </div>
           </div>
 
-          <div class="floating-label floating-label-top">
-            <span class="floating-icon">↗</span>
+          <div class="art-float float-career">
+            <span class="float-icon float-blue">▤</span>
             <span>
               <strong>Career</strong>
               <small>Build your future</small>
             </span>
           </div>
 
-          <div class="floating-label floating-label-bottom">
-            <span class="floating-icon gold-icon">◇</span>
+          <div class="art-float float-assets">
+            <span class="float-icon float-gold">◇</span>
             <span>
-              <strong>Personal growth</strong>
-              <small>Every choice matters</small>
+              <strong>Personal assets</strong>
+              <small>Create your lifestyle</small>
             </span>
           </div>
         </div>
       </section>
 
-      <section class="connection-section" id="connection">
-        <div class="section-heading">
-          <div>
-            <span class="section-eyebrow">SYSTEM STATUS</span>
-            <h2>Koneksi permainan</h2>
-            <p>
-              Pemeriksaan langsung ke layanan Supabase dan tabel database.
-            </p>
-          </div>
-
-          <span class="environment-tag">SUPABASE</span>
-        </div>
-
-        <div class="connection-card">
-          <div class="connection-info">
-            <span class="connection-indicator" id="connection-indicator"></span>
-
-            <div>
-              <strong id="connection-title">Belum diperiksa</strong>
-              <p id="connection-message">
-                Tekan tombol untuk memeriksa koneksi.
-              </p>
-            </div>
-          </div>
-
-          <button
-            class="check-button"
-            id="check-connection"
-            type="button"
-          >
-            <span class="button-icon">↻</span>
-            Periksa koneksi
-          </button>
-        </div>
-
-        <p
-          class="connection-details"
-          id="connection-details"
-          aria-live="polite"
-        ></p>
-      </section>
-
       <section class="features-section" id="features">
-        <div class="section-heading">
+        <div class="section-topline">
+          <span class="section-kicker">EXPLORE THE WORLD</span>
+          <span class="section-decoration">01 / LIFE SYSTEMS</span>
+        </div>
+
+        <div class="section-title-row">
           <div>
-            <span class="section-eyebrow">THE GAME WORLD</span>
-            <h2>Satu kehidupan, banyak kemungkinan.</h2>
+            <h2>Satu dunia. Banyak kemungkinan.</h2>
             <p>
-              Sistem utama yang akan membentuk perjalanan setiap karakter.
+              Setiap bagian kehidupan mempunyai sistem dan perkembangan
+              tersendiri.
             </p>
           </div>
         </div>
 
         <div class="feature-grid">
-          <article class="feature-card">
-            <span class="feature-number">01</span>
-            <div class="feature-icon blue-feature">◈</div>
-            <h3>Karakter & progres</h3>
+          <article class="feature-card feature-blue">
+            <span class="feature-index">01</span>
+            <div class="feature-icon">◈</div>
+            <h3>Karakter & identitas</h3>
             <p>
-              Bangun identitas karakter, kumpulkan pengalaman,
-              dan kembangkan kemampuan.
+              Buat karakter, tentukan identitas, dan kembangkan
+              perjalanan hidupnya.
             </p>
-            <span class="feature-status">SISTEM BERTAHAP</span>
+            <span class="feature-category">CHARACTER SYSTEM</span>
           </article>
 
-          <article class="feature-card">
-            <span class="feature-number">02</span>
-            <div class="feature-icon gold-feature">▤</div>
-            <h3>Karier & pendidikan</h3>
+          <article class="feature-card feature-gold">
+            <span class="feature-index">02</span>
+            <div class="feature-icon">▤</div>
+            <h3>Pendidikan & karier</h3>
             <p>
-              Pilih jalur pendidikan, dapatkan pekerjaan,
-              dan kembangkan karier profesional.
+              Menempuh pendidikan, mempelajari keterampilan,
+              dan membangun karier.
             </p>
-            <span class="feature-status">SISTEM BERTAHAP</span>
+            <span class="feature-category">CAREER SYSTEM</span>
           </article>
 
-          <article class="feature-card">
-            <span class="feature-number">03</span>
-            <div class="feature-icon green-feature">⌂</div>
-            <h3>Ekonomi & aset</h3>
+          <article class="feature-card feature-green">
+            <span class="feature-index">03</span>
+            <div class="feature-icon">⌂</div>
+            <h3>Ekonomi & properti</h3>
             <p>
-              Kelola keuangan, bangun perusahaan,
-              dan kumpulkan berbagai aset.
+              Mengelola uang, membeli aset, memiliki kendaraan,
+              dan membangun bisnis.
             </p>
-            <span class="feature-status">SISTEM BERTAHAP</span>
+            <span class="feature-category">ECONOMY SYSTEM</span>
+          </article>
+
+          <article class="feature-card feature-purple">
+            <span class="feature-index">04</span>
+            <div class="feature-icon">◎</div>
+            <h3>Komunitas multiplayer</h3>
+            <p>
+              Bertemu pemain lain, menjalin pertemanan,
+              dan berkomunikasi.
+            </p>
+            <span class="feature-category">SOCIAL SYSTEM</span>
+          </article>
+
+          <article class="feature-card feature-cyan">
+            <span class="feature-index">05</span>
+            <div class="feature-icon">↗</div>
+            <h3>Level & keterampilan</h3>
+            <p>
+              Mendapatkan pengalaman, naik level,
+              dan meningkatkan kemampuan.
+            </p>
+            <span class="feature-category">PROGRESSION SYSTEM</span>
+          </article>
+
+          <article class="feature-card feature-red">
+            <span class="feature-index">06</span>
+            <div class="feature-icon">♙</div>
+            <h3>Reputasi & prestasi</h3>
+            <p>
+              Membangun reputasi dan bersaing di leaderboard
+              bersama pemain lainnya.
+            </p>
+            <span class="feature-category">ACHIEVEMENT SYSTEM</span>
           </article>
         </div>
       </section>
 
-      <section class="principle-strip">
-        <div class="principle-icon">∞</div>
+      <section class="account-section">
+        <div class="account-panel">
+          <div class="account-panel-copy">
+            <span class="section-kicker">START YOUR STORY</span>
+            <h2>Kehidupan barumu dimulai di sini.</h2>
+            <p>
+              Buat akun, verifikasi email, lalu mulai membentuk
+              karakter dan perjalananmu.
+            </p>
+          </div>
 
-        <div>
-          <strong>Perjalanan tanpa kalender permainan</strong>
-          <p>
-            Tidak ada pergantian hari, jam, atau umur otomatis.
-            Kemajuan terjadi ketika pemain melakukan aktivitas.
-          </p>
+          <div class="account-panel-actions">
+            <a class="button button-primary button-large" data-register-link href="/register/">
+              Buat akun
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="button button-outline button-large" data-login-link href="/login/">
+              Sudah punya akun? Login
+            </a>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="footer-brand">
-        <strong>LIFE SIMULATOR MMO</strong>
-        <span>Rewrite your own life.</span>
-      </div>
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="/">
+        <img src="/logo.svg" alt="">
+        <span class="brand-name">
+          <strong>LIFE SIMULATOR</strong>
+          <small>MMO</small>
+        </span>
+      </a>
 
-      <div class="footer-meta">
-        <span>VERSION 0.0.1</span>
+      <div class="footer-center">
         <span>MODERN WORLD</span>
+        <span>VERSION 0.0.1</span>
       </div>
-    </footer>
 
+      <span class="footer-tagline">Rewrite your own life.</span>
+    </footer>
   </div>
 </body>
 </html>
