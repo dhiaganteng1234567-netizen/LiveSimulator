@@ -3,14 +3,8 @@ import {
   SUPABASE_PUBLISHABLE_KEY
 } from "./config.js";
 
-/**
- * Membuat request langsung ke Supabase.
- *
- * Publishable key boleh berada di browser.
- * Access token pengguna hanya ditambahkan ketika tersedia.
- *
- * Jangan pernah memasukkan service_role key ke file frontend.
- */
+const BASE_URL = SUPABASE_URL.replace(/\/+$/, "");
+
 export async function supabaseRequest(path, options = {}) {
   const {
     accessToken,
@@ -26,140 +20,35 @@ export async function supabaseRequest(path, options = {}) {
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
+  if (
+    requestOptions.body &&
+    !headers.has("Content-Type") &&
+    typeof requestOptions.body === "string"
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
+
   const normalizedPath = path.startsWith("/")
     ? path
     : `/${path}`;
 
-  return fetch(`${SUPABASE_URL}${normalizedPath}`, {
+  return fetch(`${BASE_URL}${normalizedPath}`, {
     ...requestOptions,
     headers,
     cache: "no-store"
   });
 }
 
-async function readResponse(response) {
-  const text = await response.text();
+export async function parseSupabaseResponse(response) {
+  const raw = await response.text();
 
-  if (!text) {
+  if (!raw) {
     return null;
   }
 
   try {
-    return JSON.parse(text);
+    return JSON.parse(raw);
   } catch {
-    return text;
+    return raw;
   }
-}
-
-function getErrorMessage(data, fallback) {
-  if (typeof data === "string" && data.trim()) {
-    return data;
-  }
-
-  if (data && typeof data === "object") {
-    return (
-      data.message ||
-      data.msg ||
-      data.error_description ||
-      data.error ||
-      fallback
-    );
-  }
-
-  return fallback;
-}
-
-/**
- * Memeriksa:
- * 1. Supabase Auth API.
- * 2. Supabase Database API dan tabel profiles.
- *
- * Fungsi ini tidak mengubah data database.
- */
-export async function checkSupabaseConnection() {
-  let authResponse;
-
-  try {
-    authResponse = await supabaseRequest("/auth/v1/health", {
-      method: "GET"
-    });
-  } catch (error) {
-    return {
-      ok: false,
-      stage: "network",
-      message:
-        "Tidak dapat menghubungi Supabase. Periksa koneksi internet.",
-      details: error instanceof Error
-        ? error.message
-        : "Network error"
-    };
-  }
-
-  const authData = await readResponse(authResponse);
-
-  if (!authResponse.ok) {
-    return {
-      ok: false,
-      stage: "auth",
-      message: "Supabase Auth tidak dapat diakses.",
-      details: getErrorMessage(
-        authData,
-        `HTTP ${authResponse.status}`
-      )
-    };
-  }
-
-  let databaseResponse;
-
-  try {
-    databaseResponse = await supabaseRequest(
-      "/rest/v1/profiles?select=id&limit=1",
-      {
-        method: "GET"
-      }
-    );
-  } catch (error) {
-    return {
-      ok: false,
-      stage: "database",
-      message: "Auth terhubung, tetapi Database tidak dapat diakses.",
-      details: error instanceof Error
-        ? error.message
-        : "Network error"
-    };
-  }
-
-  const databaseData = await readResponse(databaseResponse);
-
-  if (!databaseResponse.ok) {
-    const databaseError = getErrorMessage(
-      databaseData,
-      `HTTP ${databaseResponse.status}`
-    );
-
-    if (databaseResponse.status === 404) {
-      return {
-        ok: false,
-        stage: "migration",
-        message:
-          "Supabase terhubung, tetapi tabel profiles belum ditemukan.",
-        details:
-          "Jalankan migration 001_initial_schema.sql di database Supabase."
-      };
-    }
-
-    return {
-      ok: false,
-      stage: "database",
-      message: "Auth terhubung, tetapi pemeriksaan database gagal.",
-      details: databaseError
-    };
-  }
-
-  return {
-    ok: true,
-    stage: "complete",
-    message: "Supabase Auth dan Database berhasil dihubungi.",
-    details: "Tabel public.profiles dapat diakses."
-  };
 }
