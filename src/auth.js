@@ -1,289 +1,312 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <title>Buat Akun | LIFE SIMULATOR MMO</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/src/styles.css">
-  <script type="module" src="/src/auth-page.js"></script>
-</head>
+import {
+  supabaseRequest,
+  parseSupabaseResponse
+} from "./supabase.js";
 
-<body data-page="register">
-  <div class="auth-page">
-    <header class="auth-header">
-      <a class="brand" href="/">
-        <img src="/logo.svg" alt="">
-        <span class="brand-name">
-          <strong>LIFE SIMULATOR</strong>
-          <small>MMO</small>
-        </span>
-      </a>
+const SESSION_KEY = "lsm.auth.session.v1";
 
-      <a class="back-link" href="/">
-        <span aria-hidden="true">←</span>
-        Kembali ke halaman awal
-      </a>
-    </header>
+async function authRequest(path, options = {}) {
+  const {
+    method = "GET",
+    body,
+    accessToken
+  } = options;
 
-    <main class="auth-main register-main">
-      <section class="auth-intro">
-        <span class="section-kicker">CREATE YOUR ACCOUNT</span>
-        <h1>Mulai cerita<br><span>kehidupanmu.</span></h1>
-        <p>
-          Buat identitas akun, verifikasi email, dan bersiap
-          memasuki dunia LIFE SIMULATOR MMO.
-        </p>
+  const requestOptions = {
+    method,
+    accessToken
+  };
 
-        <div class="registration-steps">
-          <div class="registration-step">
-            <span class="step-number">01</span>
-            <div>
-              <strong>Buat akun</strong>
-              <small>Username, email, dan kata sandi.</small>
-            </div>
-          </div>
+  if (body !== undefined) {
+    requestOptions.body = JSON.stringify(body);
+    requestOptions.headers = {
+      "Content-Type": "application/json"
+    };
+  }
 
-          <div class="step-connector"></div>
+  const response = await supabaseRequest(
+    `/auth/v1${path}`,
+    requestOptions
+  );
 
-          <div class="registration-step">
-            <span class="step-number">02</span>
-            <div>
-              <strong>Verifikasi email</strong>
-              <small>Masukkan kode OTP yang dikirim.</small>
-            </div>
-          </div>
+  const data = await parseSupabaseResponse(response);
 
-          <div class="step-connector"></div>
+  if (!response.ok) {
+    const error = new Error(
+      data?.msg ||
+      data?.message ||
+      data?.error_description ||
+      data?.error ||
+      `Permintaan gagal: HTTP ${response.status}`
+    );
 
-          <div class="registration-step">
-            <span class="step-number">03</span>
-            <div>
-              <strong>Masuk ke akun</strong>
-              <small>Lanjutkan ke tahap karakter.</small>
-            </div>
-          </div>
-        </div>
-      </section>
+    error.status = response.status;
+    error.code = data?.code || data?.error_code || null;
 
-      <section class="auth-card register-card">
-        <div class="auth-card-heading">
-          <span class="auth-card-icon">＋</span>
-          <div>
-            <span class="section-kicker">PLAYER REGISTRATION</span>
-            <h2 id="register-heading">Buat akun</h2>
-            <p id="register-description">
-              Isi informasi akunmu dengan benar.
-            </p>
-          </div>
-        </div>
+    throw error;
+  }
 
-        <div
-          class="form-notice"
-          id="auth-message"
-          role="status"
-          aria-live="polite"
-          hidden
-        ></div>
+  return data;
+}
 
-        <form id="register-form" class="auth-form auth-step">
-          <div class="form-field">
-            <label for="register-username">Username</label>
-            <input
-              id="register-username"
-              name="username"
-              type="text"
-              placeholder="contoh: player123"
-              minlength="3"
-              maxlength="20"
-              pattern="[a-zA-Z0-9_]{3,20}"
-              autocomplete="username"
-              autocapitalize="none"
-              required
-            >
-            <small class="field-hint">
-              3–20 karakter. Gunakan huruf, angka, atau underscore.
-            </small>
-          </div>
+function readStoredSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
 
-          <div class="form-field">
-            <label for="register-display-name">Nama tampilan</label>
-            <input
-              id="register-display-name"
-              name="display_name"
-              type="text"
-              placeholder="Nama yang ditampilkan"
-              minlength="1"
-              maxlength="30"
-              autocomplete="nickname"
-              required
-            >
-          </div>
+    if (!raw) return null;
 
-          <div class="form-field">
-            <label for="register-email">Email</label>
-            <input
-              id="register-email"
-              name="email"
-              type="email"
-              placeholder="nama@email.com"
-              autocomplete="email"
-              maxlength="254"
-              required
-            >
-          </div>
+    const session = JSON.parse(raw);
 
-          <div class="form-field">
-            <label for="register-password">Kata sandi</label>
+    if (
+      !session ||
+      typeof session.access_token !== "string" ||
+      typeof session.refresh_token !== "string" ||
+      typeof session.expires_at !== "number"
+    ) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
 
-            <div class="password-field">
-              <input
-                id="register-password"
-                name="password"
-                type="password"
-                placeholder="Minimal 8 karakter"
-                minlength="8"
-                autocomplete="new-password"
-                required
-              >
+    return session;
+  } catch {
+    return null;
+  }
+}
 
-              <button
-                class="password-toggle"
-                type="button"
-                data-password-toggle="register-password"
-                aria-label="Tampilkan kata sandi"
-                aria-pressed="false"
-              >
-                Tampilkan
-              </button>
-            </div>
+function saveSession(data) {
+  if (
+    !data ||
+    typeof data.access_token !== "string" ||
+    typeof data.refresh_token !== "string"
+  ) {
+    throw new Error("Supabase tidak mengembalikan sesi yang valid.");
+  }
 
-            <div class="password-strength" id="password-strength">
-              <div class="strength-bars">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-              <small id="strength-label">Kekuatan kata sandi</small>
-            </div>
-          </div>
+  const expiry = Number(data.expires_at || 0);
 
-          <div class="form-field">
-            <label for="register-confirm-password">
-              Konfirmasi kata sandi
-            </label>
+  const expiresAt = expiry > 0
+    ? (
+        expiry < 1000000000000
+          ? expiry * 1000
+          : expiry
+      )
+    : Date.now() + Number(data.expires_in || 3600) * 1000;
 
-            <div class="password-field">
-              <input
-                id="register-confirm-password"
-                name="confirm_password"
-                type="password"
-                placeholder="Ulangi kata sandi"
-                autocomplete="new-password"
-                minlength="8"
-                required
-              >
+  const session = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    token_type: data.token_type || "bearer",
+    expires_at: expiresAt,
+    user: data.user || null
+  };
 
-              <button
-                class="password-toggle"
-                type="button"
-                data-password-toggle="register-confirm-password"
-                aria-label="Tampilkan kata sandi"
-                aria-pressed="false"
-              >
-                Tampilkan
-              </button>
-            </div>
-          </div>
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 
-          <button
-            class="button button-primary form-submit"
-            id="register-submit"
-            type="submit"
-          >
-            Buat akun
-            <span aria-hidden="true">→</span>
-          </button>
-        </form>
+  return session;
+}
 
-        <section class="auth-step otp-step" id="otp-step" hidden>
-          <div class="otp-illustration">✉</div>
+function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Ignore unavailable browser storage.
+  }
+}
 
-          <h3>Verifikasi emailmu</h3>
+async function refreshSession(session) {
+  const data = await authRequest(
+    "/token?grant_type=refresh_token",
+    {
+      method: "POST",
+      body: {
+        refresh_token: session.refresh_token
+      }
+    }
+  );
 
-          <p class="otp-description">
-            Kami telah memproses pendaftaran untuk:
-          </p>
+  return saveSession(data);
+}
 
-          <strong class="otp-email" id="otp-email"></strong>
+export async function getCurrentSession() {
+  let session = readStoredSession();
 
-          <p class="otp-description">
-            Masukkan kode verifikasi yang dikirim ke email tersebut.
-            Periksa juga folder spam.
-          </p>
+  if (!session) return null;
 
-          <form id="otp-form" class="auth-form">
-            <div class="form-field">
-              <label for="otp-code">Kode OTP</label>
-              <input
-                class="otp-input"
-                id="otp-code"
-                name="token"
-                type="text"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                placeholder="Masukkan kode"
-                minlength="6"
-                maxlength="8"
-                pattern="[0-9]{6,8}"
-                required
-              >
-              <small class="field-hint">
-                Masukkan kode angka dari email.
-              </small>
-            </div>
+  if (session.expires_at <= Date.now() + 60000) {
+    try {
+      session = await refreshSession(session);
+    } catch (error) {
+      if (error.status === 400 || error.status === 401) {
+        clearSession();
+        return null;
+      }
 
-            <button
-              class="button button-primary form-submit"
-              id="verify-submit"
-              type="submit"
-            >
-              Verifikasi akun
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
+      throw error;
+    }
+  }
 
-          <div class="otp-actions">
-            <button class="text-button" id="resend-otp" type="button">
-              Kirim ulang kode
-            </button>
+  try {
+    const user = await authRequest("/user", {
+      accessToken: session.access_token
+    });
 
-            <button class="text-button muted-button" id="change-email" type="button">
-              Kembali
-            </button>
-          </div>
-        </section>
+    session.user = user;
 
-        <div class="auth-divider">
-          <span>Sudah memiliki akun?</span>
-        </div>
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 
-        <a class="button button-outline form-secondary" href="/login/">
-          Login
-        </a>
+    return session;
+  } catch (error) {
+    if (error.status !== 401 && error.status !== 403) {
+      throw error;
+    }
+  }
 
-        <p class="auth-legal">
-          Jangan membagikan kode OTP atau kata sandi kepada siapa pun.
-        </p>
-      </section>
-    </main>
+  try {
+    session = await refreshSession(session);
 
-    <footer class="auth-footer">
-      <span>LIFE SIMULATOR MMO</span>
-      <span>VERSION 0.0.1</span>
-    </footer>
-  </div>
-</body>
-</html>
+    const user = await authRequest("/user", {
+      accessToken: session.access_token
+    });
+
+    session.user = user;
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+    return session;
+  } catch (error) {
+    if (
+      error.status === 400 ||
+      error.status === 401 ||
+      error.status === 403
+    ) {
+      clearSession();
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+export async function isUsernameAvailable(username) {
+  const normalized = username.trim().toLowerCase();
+
+  const path =
+    `/rest/v1/profiles?select=id&username=eq.${encodeURIComponent(normalized)}&limit=1`;
+
+  const response = await supabaseRequest(path, {
+    method: "GET"
+  });
+
+  const data = await parseSupabaseResponse(response);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || "Tidak dapat memeriksa username."
+    );
+  }
+
+  return Array.isArray(data) && data.length === 0;
+}
+
+/**
+ * REGISTER
+ *
+ * CAPTCHA token dikirim ke Supabase Auth.
+ * gotrue_meta_security.captcha_token adalah format
+ * yang digunakan Supabase Auth API.
+ */
+export async function registerAccount({
+  username,
+  displayName,
+  email,
+  password,
+  captchaToken
+}) {
+  if (!captchaToken) {
+    throw new Error("Selesaikan CAPTCHA terlebih dahulu.");
+  }
+
+  const normalizedUsername = username.trim().toLowerCase();
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const available = await isUsernameAvailable(normalizedUsername);
+
+  if (!available) {
+    throw new Error("Username sudah digunakan.");
+  }
+
+  const data = await authRequest("/signup", {
+    method: "POST",
+    body: {
+      email: normalizedEmail,
+      password,
+
+      data: {
+        username: normalizedUsername,
+        display_name: displayName.trim()
+      },
+
+      gotrue_meta_security: {
+        captcha_token: captchaToken
+      }
+    }
+  });
+
+  // Confirm Email harus dimatikan jika ingin signup
+  // langsung menghasilkan session tanpa OTP/email link.
+  if (!data.access_token || !data.refresh_token) {
+    throw new Error(
+      "Supabase masih meminta konfirmasi email. Matikan Confirm Email pada pengaturan Email Auth agar akun dapat langsung dibuat tanpa OTP."
+    );
+  }
+
+  return saveSession(data);
+}
+
+/**
+ * LOGIN
+ *
+ * CAPTCHA juga dikirim karena proteksi CAPTCHA
+ * Supabase dapat berlaku untuk endpoint login.
+ */
+export async function loginWithPassword(
+  email,
+  password,
+  captchaToken
+) {
+  if (!captchaToken) {
+    throw new Error("Selesaikan CAPTCHA terlebih dahulu.");
+  }
+
+  const data = await authRequest(
+    "/token?grant_type=password",
+    {
+      method: "POST",
+      body: {
+        email: email.trim().toLowerCase(),
+        password,
+
+        gotrue_meta_security: {
+          captcha_token: captchaToken
+        }
+      }
+    }
+  );
+
+  return saveSession(data);
+}
+
+export async function logout() {
+  const session = readStoredSession();
+
+  try {
+    if (session?.access_token) {
+      await authRequest("/logout", {
+        method: "POST",
+        accessToken: session.access_token
+      });
+    }
+  } finally {
+    clearSession();
+  }
+}
