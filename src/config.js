@@ -23,4 +23,4 @@ export const SUPABASE_PUBLISHABLE_KEY =
 // Jangan memasukkan SECRET KEY di sini.
 
 export const TURNSTILE_SITE_KEY =
-  "MASUKKAN_SITE_KEY_TURNSTILE";
+  "0x4AAAAAAG_kJWatyTTwVcUq";
