@@ -1,0 +1,45 @@
+/* CAPTCHA PANEL */
+
+.captcha-panel {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(105, 169, 255, 0.18);
+  border-radius: 11px;
+  background: rgba(7, 15, 27, 0.35);
+}
+
+.captcha-label {
+  color: var(--blue);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.captcha-panel > div {
+  width: 100%;
+  min-width: 0;
+}
+
+#login-turnstile,
+#register-turnstile {
+  min-height: 65px;
+}
+
+.captcha-caption {
+  color: var(--subtle);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.captcha-caption.captcha-success {
+  color: var(--green);
+}
+
+@media (max-width: 370px) {
+  .captcha-panel {
+    padding: 10px;
+  }
+}
