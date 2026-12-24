@@ -1,6 +1,15 @@
 export const GAME_NAME = "LIFE SIMULATOR MMO";
 export const GAME_VERSION = "0.0.1";
 
+export const APP_URL = "https://livesimulator-drab.vercel.app";
+
+export const ROUTES = {
+  home: "/",
+  login: "/login/",
+  register: "/register/",
+  dashboard: "/dashboard/"
+};
+
 export const SUPABASE_URL =
   "https://wmfisxdiyaivnaqraekf.supabase.co";
 
