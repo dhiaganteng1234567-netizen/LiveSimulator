@@ -1,17 +1,17 @@
 import {
   getCurrentSession,
   registerAccount,
-  verifySignupOtp,
-  resendSignupOtp,
   loginWithPassword
 } from "./auth.js";
 
-import { APP_URL, ROUTES } from "./config.js";
+import {
+  APP_URL,
+  ROUTES,
+  TURNSTILE_SITE_KEY
+} from "./config.js";
 
 const pageType = document.body.dataset.page;
 const messageElement = document.querySelector("#auth-message");
-
-const PENDING_EMAIL_KEY = "lsm.pending-signup-email";
 
 function navigate(path) {
   window.location.assign(new URL(path, APP_URL).toString());
@@ -33,13 +33,6 @@ function clearNotice() {
   messageElement.className = "form-notice";
 }
 
-function setLoading(button, loading, normalText) {
-  button.disabled = loading;
-  button.classList.toggle("is-loading", loading);
-
-  button.textContent = loading ? "Memproses..." : normalText;
-}
-
 function friendlyError(error) {
   const message = String(error?.message || "").toLowerCase();
 
@@ -50,42 +43,39 @@ function friendlyError(error) {
     return "Email atau kata sandi tidak cocok.";
   }
 
-  if (message.includes("email not confirmed")) {
-    return "Email belum diverifikasi. Selesaikan verifikasi akun terlebih dahulu.";
+  if (message.includes("username sudah digunakan")) {
+    return "Username sudah digunakan.";
   }
 
   if (
-    message.includes("already registered") ||
-    message.includes("already exists")
+    message.includes("captcha") ||
+    message.includes("turnstile")
   ) {
-    return "Email mungkin sudah terdaftar. Coba login.";
+    return "Pemeriksaan CAPTCHA gagal atau kedaluwarsa. Silakan coba lagi.";
   }
 
-  if (message.includes("username sudah digunakan")) {
-    return "Username sudah digunakan. Pilih username lain.";
+  if (message.includes("email not confirmed")) {
+    return "Akun masih membutuhkan konfirmasi email. Periksa pengaturan Supabase.";
   }
 
-  if (message.includes("password should be")) {
-    return "Kata sandi belum memenuhi ketentuan Supabase.";
-  }
-
-  if (message.includes("email rate limit exceeded")) {
-    return "Terlalu banyak permintaan email. Coba lagi nanti.";
+  if (message.includes("already registered")) {
+    return "Email sudah digunakan. Silakan login.";
   }
 
   if (
     message.includes("failed to fetch") ||
-    message.includes("networkerror") ||
-    message.includes("network request failed")
+    message.includes("networkerror")
   ) {
-    return "Koneksi internet bermasalah. Periksa jaringanmu.";
+    return "Koneksi internet bermasalah.";
   }
 
-  if (message.includes("profiles")) {
-    return "Database profil belum siap. Periksa migration Supabase.";
-  }
+  return error?.message || "Terjadi kesalahan.";
+}
 
-  return error?.message || "Terjadi kesalahan. Silakan coba kembali.";
+function setLoading(button, loading, normalText) {
+  button.disabled = loading;
+  button.classList.toggle("is-loading", loading);
+  button.textContent = loading ? "Memproses..." : normalText;
 }
 
 function bindPasswordToggles() {
@@ -102,14 +92,110 @@ function bindPasswordToggles() {
       input.type = show ? "text" : "password";
       button.textContent = show ? "Sembunyikan" : "Tampilkan";
 
+      button.setAttribute("aria-pressed", String(show));
+
       button.setAttribute(
         "aria-label",
         show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
       );
-
-      button.setAttribute("aria-pressed", String(show));
     });
   });
+}
+
+/**
+ * Menunggu Cloudflare Turnstile dimuat.
+ */
+function waitForTurnstile() {
+  return new Promise((resolve, reject) => {
+    let attempts = 0;
+
+    function check() {
+      if (window.turnstile?.render) {
+        window.turnstile.ready(() => resolve(window.turnstile));
+        return;
+      }
+
+      attempts++;
+
+      if (attempts >= 150) {
+        reject(new Error("CAPTCHA tidak dapat dimuat."));
+        return;
+      }
+
+      setTimeout(check, 100);
+    }
+
+    check();
+  });
+}
+
+/**
+ * Membuat satu widget CAPTCHA.
+ *
+ * Token bersifat sementara dan harus dipakai satu kali.
+ */
+async function mountCaptcha(containerId, statusId) {
+  const container = document.getElementById(containerId);
+  const status = document.getElementById(statusId);
+
+  if (!container || !status) {
+    throw new Error("Tempat CAPTCHA tidak ditemukan.");
+  }
+
+  if (
+    !TURNSTILE_SITE_KEY ||
+    TURNSTILE_SITE_KEY === "MASUKKAN_SITE_KEY_TURNSTILE"
+  ) {
+    status.textContent =
+      "Sitekey Cloudflare belum dimasukkan ke konfigurasi.";
+
+    throw new Error("Cloudflare Turnstile belum dikonfigurasi.");
+  }
+
+  const turnstile = await waitForTurnstile();
+
+  let token = "";
+
+  const widgetId = turnstile.render(container, {
+    sitekey: TURNSTILE_SITE_KEY,
+    theme: "dark",
+    language: "id",
+    appearance: "always",
+
+    callback: (newToken) => {
+      token = newToken;
+      status.textContent = "Pemeriksaan keamanan selesai.";
+      status.classList.add("captcha-success");
+    },
+
+    "expired-callback": () => {
+      token = "";
+      status.textContent = "CAPTCHA kedaluwarsa. Periksa kembali.";
+      status.classList.remove("captcha-success");
+    },
+
+    "error-callback": () => {
+      token = "";
+      status.textContent = "CAPTCHA mengalami kesalahan. Muat ulang widget.";
+      status.classList.remove("captcha-success");
+    }
+  });
+
+  status.textContent = "Selesaikan pemeriksaan keamanan.";
+
+  return {
+    getToken() {
+      return token;
+    },
+
+    reset() {
+      token = "";
+      status.textContent = "Selesaikan pemeriksaan keamanan.";
+      status.classList.remove("captcha-success");
+
+      turnstile.reset(widgetId);
+    }
+  };
 }
 
 async function redirectIfLoggedIn() {
@@ -121,84 +207,10 @@ async function redirectIfLoggedIn() {
       return true;
     }
   } catch {
-    // Keep the form available when the network is temporarily unavailable.
+    // Form remains available if network verification fails.
   }
 
   return false;
-}
-
-async function initializeLogin() {
-  if (await redirectIfLoggedIn()) return;
-
-  const form = document.querySelector("#login-form");
-  const button = document.querySelector("#login-submit");
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearNotice();
-
-    if (!form.reportValidity()) return;
-
-    const values = new FormData(form);
-
-    const email = String(values.get("email") || "").trim();
-    const password = String(values.get("password") || "");
-
-    setLoading(button, true, "Login");
-
-    try {
-      await loginWithPassword(email, password);
-
-      setNotice("Login berhasil. Membuka akun...", "success");
-
-      navigate(ROUTES.dashboard);
-    } catch (error) {
-      setNotice(friendlyError(error));
-    } finally {
-      setLoading(button, false, "Login");
-    }
-  });
-}
-
-function showRegisterStep() {
-  document.querySelector("#register-form").hidden = false;
-  document.querySelector("#otp-step").hidden = true;
-
-  document.querySelector("#register-heading").textContent =
-    "Buat akun";
-
-  document.querySelector("#register-description").textContent =
-    "Isi informasi akunmu dengan benar.";
-
-  clearNotice();
-}
-
-function showOtpStep(email) {
-  document.querySelector("#register-form").hidden = true;
-  document.querySelector("#otp-step").hidden = false;
-
-  document.querySelector("#register-heading").textContent =
-    "Verifikasi email";
-
-  document.querySelector("#register-description").textContent =
-    "Selesaikan verifikasi untuk mengaktifkan akun.";
-
-  document.querySelector("#otp-email").textContent = email;
-
-  clearNotice();
-
-  document.querySelector("#otp-code").focus();
-}
-
-function calculatePasswordStrength(password) {
-  let score = 0;
-
-  if (password.length >= 8) score++;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-  if (/\d/.test(password)) score++;
-  if (/[^A-Za-z0-9]/.test(password)) score++;
-
-  return score;
 }
 
 function initializePasswordStrength() {
@@ -211,51 +223,130 @@ function initializePasswordStrength() {
   const bars = container.querySelectorAll(".strength-bars span");
 
   input.addEventListener("input", () => {
-    const score = calculatePasswordStrength(input.value);
+    const password = input.value;
+
+    let score = 0;
+
+    if (password.length >= 8) score++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
 
     bars.forEach((bar, index) => {
       bar.classList.toggle("active", index < score);
     });
 
-    let text = "Kekuatan kata sandi";
+    let strength = "Kekuatan kata sandi";
 
-    if (input.value.length > 0) {
-      if (score <= 1) text = "Lemah";
-      else if (score === 2) text = "Sedang";
-      else if (score === 3) text = "Baik";
-      else text = "Kuat";
+    if (password.length) {
+      if (score <= 1) strength = "Lemah";
+      else if (score === 2) strength = "Sedang";
+      else if (score === 3) strength = "Baik";
+      else strength = "Kuat";
     }
 
-    label.textContent = text;
+    label.textContent = strength;
+  });
+}
+
+async function initializeLogin() {
+  if (await redirectIfLoggedIn()) return;
+
+  bindPasswordToggles();
+
+  const form = document.querySelector("#login-form");
+  const button = document.querySelector("#login-submit");
+
+  let captcha = null;
+
+  try {
+    captcha = await mountCaptcha(
+      "login-turnstile",
+      "login-captcha-message"
+    );
+  } catch (error) {
+    setNotice(error.message);
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearNotice();
+
+    if (!form.reportValidity()) return;
+
+    if (!captcha) {
+      setNotice("CAPTCHA belum siap. Muat ulang halaman.");
+      return;
+    }
+
+    const token = captcha.getToken();
+
+    if (!token) {
+      setNotice("Selesaikan CAPTCHA sebelum login.");
+      return;
+    }
+
+    const values = new FormData(form);
+
+    const email = String(values.get("email") || "").trim();
+    const password = String(values.get("password") || "");
+
+    setLoading(button, true, "Login");
+
+    try {
+      await loginWithPassword(email, password, token);
+
+      setNotice("Login berhasil. Membuka akun...", "success");
+
+      navigate(ROUTES.dashboard);
+    } catch (error) {
+      setNotice(friendlyError(error));
+      captcha.reset();
+    } finally {
+      setLoading(button, false, "Login →");
+    }
   });
 }
 
 async function initializeRegister() {
-  initializePasswordStrength();
-
   if (await redirectIfLoggedIn()) return;
 
-  const registerForm = document.querySelector("#register-form");
-  const otpForm = document.querySelector("#otp-form");
+  bindPasswordToggles();
+  initializePasswordStrength();
 
-  const registerButton = document.querySelector("#register-submit");
-  const verifyButton = document.querySelector("#verify-submit");
-  const resendButton = document.querySelector("#resend-otp");
-  const changeEmailButton = document.querySelector("#change-email");
+  const form = document.querySelector("#register-form");
+  const button = document.querySelector("#register-submit");
 
-  const pendingEmail = sessionStorage.getItem(PENDING_EMAIL_KEY);
+  let captcha = null;
 
-  if (pendingEmail) {
-    showOtpStep(pendingEmail);
+  try {
+    captcha = await mountCaptcha(
+      "register-turnstile",
+      "register-captcha-message"
+    );
+  } catch (error) {
+    setNotice(error.message);
   }
 
-  registerForm.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearNotice();
 
-    if (!registerForm.reportValidity()) return;
+    if (!form.reportValidity()) return;
 
-    const values = new FormData(registerForm);
+    if (!captcha) {
+      setNotice("CAPTCHA belum siap. Muat ulang halaman.");
+      return;
+    }
+
+    const token = captcha.getToken();
+
+    if (!token) {
+      setNotice("Selesaikan CAPTCHA sebelum membuat akun.");
+      return;
+    }
+
+    const values = new FormData(form);
 
     const username = String(values.get("username") || "")
       .trim()
@@ -268,6 +359,7 @@ async function initializeRegister() {
       .toLowerCase();
 
     const password = String(values.get("password") || "");
+
     const confirmation = String(
       values.get("confirm_password") || ""
     );
@@ -287,109 +379,29 @@ async function initializeRegister() {
       return;
     }
 
-    setLoading(registerButton, true, "Buat akun");
+    setLoading(button, true, "Buat akun");
 
     try {
-      const result = await registerAccount({
+      await registerAccount({
         username,
         displayName,
         email,
-        password
+        password,
+        captchaToken: token
       });
 
-      if (!result.requiresOtp) {
-        setNotice(
-          "Email Confirmations belum aktif pada Supabase. Aktifkan verifikasi email agar OTP diwajibkan."
-        );
-        return;
-      }
-
-      sessionStorage.setItem(PENDING_EMAIL_KEY, email);
-
-      showOtpStep(email);
-
       setNotice(
-        "Pendaftaran diproses. Periksa inbox dan folder spam untuk kode OTP.",
+        "Akun berhasil dibuat. Mengarahkan ke pembuatan karakter...",
         "success"
       );
+
+      navigate(ROUTES.characterCreation);
     } catch (error) {
       setNotice(friendlyError(error));
+      captcha.reset();
     } finally {
-      setLoading(registerButton, false, "Buat akun");
+      setLoading(button, false, "Buat akun →");
     }
-  });
-
-  otpForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearNotice();
-
-    if (!otpForm.reportValidity()) return;
-
-    const email = sessionStorage.getItem(PENDING_EMAIL_KEY);
-
-    if (!email) {
-      setNotice("Sesi pendaftaran tidak ditemukan.");
-
-      showRegisterStep();
-      return;
-    }
-
-    const values = new FormData(otpForm);
-    const token = String(values.get("token") || "").trim();
-
-    if (!/^\d{6,8}$/.test(token)) {
-      setNotice("Masukkan kode OTP sebanyak 6–8 angka.");
-      return;
-    }
-
-    setLoading(verifyButton, true, "Verifikasi akun");
-
-    try {
-      await verifySignupOtp(email, token);
-
-      sessionStorage.removeItem(PENDING_EMAIL_KEY);
-
-      navigate(ROUTES.dashboard);
-    } catch (error) {
-      setNotice(friendlyError(error));
-    } finally {
-      setLoading(verifyButton, false, "Verifikasi akun");
-    }
-  });
-
-  resendButton.addEventListener("click", async () => {
-    clearNotice();
-
-    const email = sessionStorage.getItem(PENDING_EMAIL_KEY);
-
-    if (!email) {
-      setNotice("Email pendaftaran tidak ditemukan.");
-      return;
-    }
-
-    resendButton.disabled = true;
-    resendButton.textContent = "Mengirim...";
-
-    try {
-      await resendSignupOtp(email);
-
-      setNotice(
-        "Permintaan pengiriman kode diproses. Periksa email dan folder spam.",
-        "success"
-      );
-    } catch (error) {
-      setNotice(friendlyError(error));
-    } finally {
-      resendButton.disabled = false;
-      resendButton.textContent = "Kirim ulang kode";
-    }
-  });
-
-  changeEmailButton.addEventListener("click", () => {
-    sessionStorage.removeItem(PENDING_EMAIL_KEY);
-    otpForm.reset();
-
-    showRegisterStep();
   });
 }
 
