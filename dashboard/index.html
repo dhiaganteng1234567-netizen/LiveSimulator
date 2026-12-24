@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Akun | LIFE SIMULATOR MMO</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="module" src="/src/dashboard.js"></script>
+</head>
+
+<body data-page="dashboard">
+  <div class="dashboard-page">
+    <header class="dashboard-header">
+      <a class="brand" href="/">
+        <img src="/logo.svg" alt="">
+        <span class="brand-name">
+          <strong>LIFE SIMULATOR</strong>
+          <small>MMO</small>
+        </span>
+      </a>
+
+      <div class="dashboard-header-actions">
+        <span class="account-state">
+          <span class="account-state-dot"></span>
+          AKUN TERVERIFIKASI
+        </span>
+
+        <button class="button button-outline logout-button" id="logout-button" type="button">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <section class="welcome-panel">
+        <div class="welcome-copy">
+          <span class="section-kicker">PLAYER ACCOUNT</span>
+          <h1>Selamat datang,<br><span id="account-name">Pemain</span>.</h1>
+          <p>
+            Akunmu sudah terhubung. Berikutnya, kamu akan membuat
+            karakter untuk memulai kehidupan di dunia game.
+          </p>
+        </div>
+
+        <div class="welcome-emblem">
+          <img src="/logo.svg" alt="LIFE SIMULATOR MMO">
+        </div>
+      </section>
+
+      <section class="account-overview">
+        <div class="account-overview-title">
+          <div>
+            <span class="section-kicker">ACCOUNT INFORMATION</span>
+            <h2>Informasi akun</h2>
+          </div>
+
+          <span class="account-badge">ACTIVE ACCOUNT</span>
+        </div>
+
+        <div class="account-info-grid">
+          <div class="account-info-card">
+            <span>USERNAME</span>
+            <strong id="account-username">Memuat...</strong>
+          </div>
+
+          <div class="account-info-card">
+            <span>EMAIL</span>
+            <strong id="account-email">Memuat...</strong>
+          </div>
+
+          <div class="account-info-card">
+            <span>ACCOUNT TYPE</span>
+            <strong id="account-role">Player</strong>
+          </div>
+
+          <div class="account-info-card">
+            <span>GAME VERSION</span>
+            <strong>0.0.1</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="next-step-panel">
+        <div class="next-step-number">01</div>
+
+        <div class="next-step-content">
+          <span class="section-kicker">NEXT STEP</span>
+          <h2>Buat karakter pertamamu.</h2>
+          <p>
+            Tahap berikutnya adalah memilih nama karakter,
+            identitas, avatar, dan informasi kehidupan awal.
+          </p>
+          <span class="coming-tag">CHARACTER CREATION · PART 3</span>
+        </div>
+      </section>
+
+      <div class="dashboard-bottom">
+        <a class="text-button" href="/">← Kembali ke halaman awal</a>
+        <span>LIFE SIMULATOR MMO · 0.0.1</span>
+      </div>
+
+      <div
+        class="dashboard-error"
+        id="dashboard-message"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+    </main>
+  </div>
+</body>
+</html>
