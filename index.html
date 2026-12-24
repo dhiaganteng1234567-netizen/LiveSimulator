@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <meta
+    name="description"
+    content="LIFE SIMULATOR MMO — bangun kehidupanmu di dunia modern multiplayer."
+  >
+
+  <title>LIFE SIMULATOR MMO</title>
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="module" src="/src/app.js"></script>
+</head>
+
+<body>
+  <div class="page-shell">
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="LIFE SIMULATOR MMO">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path
+              d="M16 3.5L27 9.75V22.25L16 28.5L5 22.25V9.75L16 3.5Z"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M11 10V22H21"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+
+        <span class="brand-text">
+          <strong>LIFE SIMULATOR</strong>
+          <small>MMO</small>
+        </span>
+      </a>
+
+      <div class="topbar-right">
+        <span class="world-label">
+          <span class="world-dot"></span>
+          MODERN WORLD
+        </span>
+        <span class="version-label">v0.0.1</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            ONLINE LIFE SIMULATION
+          </div>
+
+          <h1>
+            Bangun hidupmu.<br>
+            <span>Tentukan jalanmu.</span>
+          </h1>
+
+          <p class="hero-description">
+            Mulai dari satu karakter dan kembangkan kehidupanmu di dunia
+            modern. Belajar, bekerja, membangun bisnis, memiliki aset,
+            dan berinteraksi dengan pemain lain.
+          </p>
+
+          <div class="hero-actions">
+            <a class="primary-link" href="#connection">
+              Lihat status koneksi
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a class="secondary-link" href="#features">
+              Jelajahi fitur
+            </a>
+          </div>
+
+          <div class="hero-note">
+            <span class="note-icon">◆</span>
+            Perkembangan ditentukan oleh aktivitas pemain, bukan waktu.
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Ilustrasi karakter game">
+          <div class="visual-glow"></div>
+          <div class="visual-grid"></div>
+
+          <div class="character-card">
+            <div class="character-card-top">
+              <span class="card-kicker">YOUR NEXT CHAPTER</span>
+              <span class="card-symbol">LS</span>
+            </div>
+
+            <div class="character-art">
+              <div class="art-ring art-ring-one"></div>
+              <div class="art-ring art-ring-two"></div>
+
+              <div class="avatar-shape">
+                <div class="avatar-head"></div>
+                <div class="avatar-body"></div>
+              </div>
+
+              <span class="orbit orbit-one"></span>
+              <span class="orbit orbit-two"></span>
+              <span class="orbit orbit-three"></span>
+            </div>
+
+            <div class="character-card-bottom">
+              <div>
+                <span class="card-kicker">LIFE PROFILE</span>
+                <h2>Karakter baru</h2>
+              </div>
+
+              <span class="new-character-tag">NEW LIFE</span>
+            </div>
+          </div>
+
+          <div class="floating-label floating-label-top">
+            <span class="floating-icon">↗</span>
+            <span>
+              <strong>Career</strong>
+              <small>Build your future</small>
+            </span>
+          </div>
+
+          <div class="floating-label floating-label-bottom">
+            <span class="floating-icon gold-icon">◇</span>
+            <span>
+              <strong>Personal growth</strong>
+              <small>Every choice matters</small>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="connection-section" id="connection">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">SYSTEM STATUS</span>
+            <h2>Koneksi permainan</h2>
+            <p>
+              Pemeriksaan langsung ke layanan Supabase dan tabel database.
+            </p>
+          </div>
+
+          <span class="environment-tag">SUPABASE</span>
+        </div>
+
+        <div class="connection-card">
+          <div class="connection-info">
+            <span class="connection-indicator" id="connection-indicator"></span>
+
+            <div>
+              <strong id="connection-title">Belum diperiksa</strong>
+              <p id="connection-message">
+                Tekan tombol untuk memeriksa koneksi.
+              </p>
+            </div>
+          </div>
+
+          <button
+            class="check-button"
+            id="check-connection"
+            type="button"
+          >
+            <span class="button-icon">↻</span>
+            Periksa koneksi
+          </button>
+        </div>
+
+        <p
+          class="connection-details"
+          id="connection-details"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="features-section" id="features">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">THE GAME WORLD</span>
+            <h2>Satu kehidupan, banyak kemungkinan.</h2>
+            <p>
+              Sistem utama yang akan membentuk perjalanan setiap karakter.
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-number">01</span>
+            <div class="feature-icon blue-feature">◈</div>
+            <h3>Karakter & progres</h3>
+            <p>
+              Bangun identitas karakter, kumpulkan pengalaman,
+              dan kembangkan kemampuan.
+            </p>
+            <span class="feature-status">SISTEM BERTAHAP</span>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-number">02</span>
+            <div class="feature-icon gold-feature">▤</div>
+            <h3>Karier & pendidikan</h3>
+            <p>
+              Pilih jalur pendidikan, dapatkan pekerjaan,
+              dan kembangkan karier profesional.
+            </p>
+            <span class="feature-status">SISTEM BERTAHAP</span>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-number">03</span>
+            <div class="feature-icon green-feature">⌂</div>
+            <h3>Ekonomi & aset</h3>
+            <p>
+              Kelola keuangan, bangun perusahaan,
+              dan kumpulkan berbagai aset.
+            </p>
+            <span class="feature-status">SISTEM BERTAHAP</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="principle-strip">
+        <div class="principle-icon">∞</div>
+
+        <div>
+          <strong>Perjalanan tanpa kalender permainan</strong>
+          <p>
+            Tidak ada pergantian hari, jam, atau umur otomatis.
+            Kemajuan terjadi ketika pemain melakukan aktivitas.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <strong>LIFE SIMULATOR MMO</strong>
+        <span>Rewrite your own life.</span>
+      </div>
+
+      <div class="footer-meta">
+        <span>VERSION 0.0.1</span>
+        <span>MODERN WORLD</span>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>
