@@ -10,21 +10,18 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
 
-  <script
-    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-    async
-    defer
-  ></script>
-
   <script type="module" src="/src/auth-page.js"></script>
 </head>
 
 <body data-page="login">
+
   <div class="auth-page">
 
     <header class="auth-header">
+
       <a class="brand" href="/">
         <img src="/logo.svg" alt="">
+
         <span class="brand-name">
           <strong>LIFE SIMULATOR</strong>
           <small>MMO</small>
@@ -32,14 +29,19 @@
       </a>
 
       <a class="back-link" href="/">
-        ← Kembali ke halaman awal
+        <span aria-hidden="true">←</span>
+        Kembali ke halaman awal
       </a>
+
     </header>
 
     <main class="auth-main">
 
       <section class="auth-intro">
-        <span class="section-kicker">WELCOME BACK</span>
+
+        <span class="section-kicker">
+          WELCOME BACK
+        </span>
 
         <h1>
           Lanjutkan<br>
@@ -52,6 +54,7 @@
         </p>
 
         <div class="auth-benefits">
+
           <div>
             <span class="benefit-check">✓</span>
             <span>Progres akun tersimpan</span>
@@ -66,18 +69,29 @@
             <span class="benefit-check">✓</span>
             <span>Profil pemain pribadi</span>
           </div>
+
         </div>
+
       </section>
 
       <section class="auth-card">
+
         <div class="auth-card-heading">
+
           <span class="auth-card-icon">↗</span>
 
           <div>
-            <span class="section-kicker">PLAYER ACCOUNT</span>
+            <span class="section-kicker">
+              PLAYER ACCOUNT
+            </span>
+
             <h2>Login akun</h2>
-            <p>Masukkan email dan kata sandimu.</p>
+
+            <p>
+              Masukkan email dan kata sandimu.
+            </p>
           </div>
+
         </div>
 
         <div
@@ -88,10 +102,16 @@
           hidden
         ></div>
 
-        <form id="login-form" class="auth-form">
+        <form
+          id="login-form"
+          class="auth-form"
+        >
 
           <div class="form-field">
-            <label for="login-email">Email</label>
+
+            <label for="login-email">
+              Email
+            </label>
 
             <input
               id="login-email"
@@ -102,12 +122,17 @@
               maxlength="254"
               required
             >
+
           </div>
 
           <div class="form-field">
-            <label for="login-password">Kata sandi</label>
+
+            <label for="login-password">
+              Kata sandi
+            </label>
 
             <div class="password-field">
+
               <input
                 id="login-password"
                 name="password"
@@ -121,24 +146,14 @@
                 class="password-toggle"
                 type="button"
                 data-password-toggle="login-password"
+                aria-label="Tampilkan kata sandi"
                 aria-pressed="false"
               >
                 Tampilkan
               </button>
+
             </div>
-          </div>
 
-          <div class="captcha-panel">
-            <span class="captcha-label">SECURITY VERIFICATION</span>
-
-            <div id="login-turnstile"></div>
-
-            <small
-              id="login-captcha-message"
-              class="captcha-caption"
-            >
-              Selesaikan pemeriksaan keamanan.
-            </small>
           </div>
 
           <button
@@ -148,19 +163,24 @@
           >
             Login →
           </button>
+
         </form>
 
         <div class="auth-divider">
           <span>Belum memiliki akun?</span>
         </div>
 
-        <a class="button button-outline form-secondary" href="/register/">
+        <a
+          class="button button-outline form-secondary"
+          href="/register/"
+        >
           Buat akun baru
         </a>
 
         <p class="auth-legal">
           LIFE SIMULATOR MMO · VERSION 0.0.1
         </p>
+
       </section>
 
     </main>
@@ -171,5 +191,6 @@
     </footer>
 
   </div>
+
 </body>
 </html>
