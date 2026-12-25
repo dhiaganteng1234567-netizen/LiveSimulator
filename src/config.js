@@ -1,4 +1,5 @@
 export const GAME_NAME = "LIFE SIMULATOR MMO";
+
 export const GAME_VERSION = "0.0.1";
 
 export const APP_URL =
@@ -17,10 +18,3 @@ export const SUPABASE_URL =
 
 export const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_tOuBHTWmzRex-pcIPOd9nw_BPsXcwZQ";
-
-// Public Cloudflare Turnstile sitekey.
-// Ganti nilai ini dengan SITEKEY dari widget Cloudflare milikmu.
-// Jangan memasukkan SECRET KEY di sini.
-
-export const TURNSTILE_SITE_KEY =
-  "0x4AAAAAAG_kJWatyTTwVcUq";
