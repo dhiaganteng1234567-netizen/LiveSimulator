@@ -5,27 +5,46 @@ import {
 
 const BASE_URL = SUPABASE_URL.replace(/\/+$/, "");
 
+/* ========================================================
+   SUPABASE REQUEST
+======================================================== */
+
 export async function supabaseRequest(path, options = {}) {
   const {
     accessToken,
     ...requestOptions
   } = options;
 
-  const headers = new Headers(requestOptions.headers || {});
+  const headers = new Headers(
+    requestOptions.headers || {}
+  );
 
-  headers.set("apikey", SUPABASE_PUBLISHABLE_KEY);
-  headers.set("Accept", "application/json");
+  headers.set(
+    "apikey",
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  headers.set(
+    "Accept",
+    "application/json"
+  );
 
   if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
+    headers.set(
+      "Authorization",
+      `Bearer ${accessToken}`
+    );
   }
 
   if (
     requestOptions.body &&
-    !headers.has("Content-Type") &&
-    typeof requestOptions.body === "string"
+    typeof requestOptions.body === "string" &&
+    !headers.has("Content-Type")
   ) {
-    headers.set("Content-Type", "application/json");
+    headers.set(
+      "Content-Type",
+      "application/json"
+    );
   }
 
   const normalizedPath = path.startsWith("/")
@@ -38,6 +57,10 @@ export async function supabaseRequest(path, options = {}) {
     cache: "no-store"
   });
 }
+
+/* ========================================================
+   RESPONSE PARSER
+======================================================== */
 
 export async function parseSupabaseResponse(response) {
   const raw = await response.text();
