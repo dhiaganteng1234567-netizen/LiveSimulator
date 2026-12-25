@@ -5,6 +5,10 @@ import {
 
 const SESSION_KEY = "lsm.auth.session.v1";
 
+/* ========================================================
+   AUTH REQUEST
+======================================================== */
+
 async function authRequest(path, options = {}) {
   const {
     method = "GET",
@@ -19,6 +23,7 @@ async function authRequest(path, options = {}) {
 
   if (body !== undefined) {
     requestOptions.body = JSON.stringify(body);
+
     requestOptions.headers = {
       "Content-Type": "application/json"
     };
@@ -37,7 +42,7 @@ async function authRequest(path, options = {}) {
       data?.message ||
       data?.error_description ||
       data?.error ||
-      `Permintaan gagal: HTTP ${response.status}`
+      `Permintaan gagal (HTTP ${response.status}).`
     );
 
     error.status = response.status;
@@ -49,11 +54,17 @@ async function authRequest(path, options = {}) {
   return data;
 }
 
+/* ========================================================
+   SESSION STORAGE
+======================================================== */
+
 function readStoredSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
 
-    if (!raw) return null;
+    if (!raw) {
+      return null;
+    }
 
     const session = JSON.parse(raw);
 
@@ -64,6 +75,7 @@ function readStoredSession() {
       typeof session.expires_at !== "number"
     ) {
       localStorage.removeItem(SESSION_KEY);
+
       return null;
     }
 
@@ -79,7 +91,9 @@ function saveSession(data) {
     typeof data.access_token !== "string" ||
     typeof data.refresh_token !== "string"
   ) {
-    throw new Error("Supabase tidak mengembalikan sesi yang valid.");
+    throw new Error(
+      "Supabase tidak memberikan sesi login yang valid."
+    );
   }
 
   const expiry = Number(data.expires_at || 0);
@@ -100,7 +114,16 @@ function saveSession(data) {
     user: data.user || null
   };
 
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify(session)
+    );
+  } catch {
+    throw new Error(
+      "Browser tidak dapat menyimpan sesi akun."
+    );
+  }
 
   return session;
 }
@@ -109,9 +132,13 @@ function clearSession() {
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {
-    // Ignore unavailable browser storage.
+    // Ignore storage errors.
   }
 }
+
+/* ========================================================
+   REFRESH TOKEN
+======================================================== */
 
 async function refreshSession(session) {
   const data = await authRequest(
@@ -127,17 +154,29 @@ async function refreshSession(session) {
   return saveSession(data);
 }
 
+/* ========================================================
+   CURRENT SESSION
+======================================================== */
+
 export async function getCurrentSession() {
   let session = readStoredSession();
 
-  if (!session) return null;
+  if (!session) {
+    return null;
+  }
 
+  // Refresh before token expiration.
   if (session.expires_at <= Date.now() + 60000) {
     try {
       session = await refreshSession(session);
     } catch (error) {
-      if (error.status === 400 || error.status === 401) {
+      if (
+        error.status === 400 ||
+        error.status === 401 ||
+        error.status === 403
+      ) {
         clearSession();
+
         return null;
       }
 
@@ -145,6 +184,7 @@ export async function getCurrentSession() {
     }
   }
 
+  // Ask Supabase to verify the session.
   try {
     const user = await authRequest("/user", {
       accessToken: session.access_token
@@ -152,15 +192,22 @@ export async function getCurrentSession() {
 
     session.user = user;
 
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify(session)
+    );
 
     return session;
   } catch (error) {
-    if (error.status !== 401 && error.status !== 403) {
+    if (
+      error.status !== 401 &&
+      error.status !== 403
+    ) {
       throw error;
     }
   }
 
+  // Try refreshing an expired access token.
   try {
     session = await refreshSession(session);
 
@@ -170,7 +217,10 @@ export async function getCurrentSession() {
 
     session.user = user;
 
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify(session)
+    );
 
     return session;
   } catch (error) {
@@ -180,6 +230,7 @@ export async function getCurrentSession() {
       error.status === 403
     ) {
       clearSession();
+
       return null;
     }
 
@@ -187,11 +238,21 @@ export async function getCurrentSession() {
   }
 }
 
+/* ========================================================
+   USERNAME AVAILABILITY
+======================================================== */
+
 export async function isUsernameAvailable(username) {
-  const normalized = username.trim().toLowerCase();
+  const normalizedUsername = username
+    .trim()
+    .toLowerCase();
+
+  if (!/^[a-z0-9_]{3,20}$/.test(normalizedUsername)) {
+    throw new Error("Format username tidak valid.");
+  }
 
   const path =
-    `/rest/v1/profiles?select=id&username=eq.${encodeURIComponent(normalized)}&limit=1`;
+    `/rest/v1/profiles?select=id&username=eq.${encodeURIComponent(normalizedUsername)}&limit=1`;
 
   const response = await supabaseRequest(path, {
     method: "GET"
@@ -201,40 +262,71 @@ export async function isUsernameAvailable(username) {
 
   if (!response.ok) {
     throw new Error(
-      data?.message || "Tidak dapat memeriksa username."
+      data?.message ||
+      "Tidak dapat memeriksa username."
     );
   }
 
   return Array.isArray(data) && data.length === 0;
 }
 
-/**
- * REGISTER
- *
- * CAPTCHA token dikirim ke Supabase Auth.
- * gotrue_meta_security.captcha_token adalah format
- * yang digunakan Supabase Auth API.
- */
+/* ========================================================
+   REGISTER
+======================================================== */
+
 export async function registerAccount({
   username,
   displayName,
   email,
-  password,
-  captchaToken
+  password
 }) {
-  if (!captchaToken) {
-    throw new Error("Selesaikan CAPTCHA terlebih dahulu.");
+  const normalizedUsername = username
+    .trim()
+    .toLowerCase();
+
+  const normalizedDisplayName = displayName.trim();
+
+  const normalizedEmail = email
+    .trim()
+    .toLowerCase();
+
+  if (!/^[a-z0-9_]{3,20}$/.test(normalizedUsername)) {
+    throw new Error(
+      "Username harus memiliki 3–20 karakter."
+    );
   }
 
-  const normalizedUsername = username.trim().toLowerCase();
-  const normalizedEmail = email.trim().toLowerCase();
+  if (
+    normalizedDisplayName.length < 1 ||
+    normalizedDisplayName.length > 30
+  ) {
+    throw new Error(
+      "Nama tampilan maksimal 30 karakter."
+    );
+  }
 
-  const available = await isUsernameAvailable(normalizedUsername);
+  if (!normalizedEmail) {
+    throw new Error("Email wajib diisi.");
+  }
+
+  if (password.length < 8) {
+    throw new Error(
+      "Kata sandi minimal 8 karakter."
+    );
+  }
+
+  // Check duplicate username.
+  const available = await isUsernameAvailable(
+    normalizedUsername
+  );
 
   if (!available) {
-    throw new Error("Username sudah digunakan.");
+    throw new Error(
+      "Username sudah digunakan. Silakan pilih username lain."
+    );
   }
 
+  // Supabase Auth handles duplicate email accounts.
   const data = await authRequest("/signup", {
     method: "POST",
     body: {
@@ -243,39 +335,38 @@ export async function registerAccount({
 
       data: {
         username: normalizedUsername,
-        display_name: displayName.trim()
-      },
-
-      gotrue_meta_security: {
-        captcha_token: captchaToken
+        display_name: normalizedDisplayName
       }
     }
   });
 
-  // Confirm Email harus dimatikan jika ingin signup
-  // langsung menghasilkan session tanpa OTP/email link.
-  if (!data.access_token || !data.refresh_token) {
+  // Immediate session is required because registration
+  // does not use email confirmation or OTP.
+  if (
+    !data.access_token ||
+    !data.refresh_token
+  ) {
     throw new Error(
-      "Supabase masih meminta konfirmasi email. Matikan Confirm Email pada pengaturan Email Auth agar akun dapat langsung dibuat tanpa OTP."
+      "Pembuatan akun belum menghasilkan sesi. Pastikan Confirm Email dinonaktifkan pada Supabase."
     );
   }
 
   return saveSession(data);
 }
 
-/**
- * LOGIN
- *
- * CAPTCHA juga dikirim karena proteksi CAPTCHA
- * Supabase dapat berlaku untuk endpoint login.
- */
-export async function loginWithPassword(
-  email,
-  password,
-  captchaToken
-) {
-  if (!captchaToken) {
-    throw new Error("Selesaikan CAPTCHA terlebih dahulu.");
+/* ========================================================
+   LOGIN
+======================================================== */
+
+export async function loginWithPassword(email, password) {
+  const normalizedEmail = email
+    .trim()
+    .toLowerCase();
+
+  if (!normalizedEmail || !password) {
+    throw new Error(
+      "Email dan kata sandi wajib diisi."
+    );
   }
 
   const data = await authRequest(
@@ -283,18 +374,18 @@ export async function loginWithPassword(
     {
       method: "POST",
       body: {
-        email: email.trim().toLowerCase(),
-        password,
-
-        gotrue_meta_security: {
-          captcha_token: captchaToken
-        }
+        email: normalizedEmail,
+        password
       }
     }
   );
 
   return saveSession(data);
 }
+
+/* ========================================================
+   LOGOUT
+======================================================== */
 
 export async function logout() {
   const session = readStoredSession();
