@@ -6,6 +6,27 @@ import {
 const SESSION_KEY = "lsm.auth.session.v1";
 
 /* ========================================================
+   ERROR HANDLING
+======================================================== */
+
+function createAuthError(data, status) {
+  const message =
+    data?.msg ||
+    data?.message ||
+    data?.error_description ||
+    data?.error ||
+    (typeof data === "string" ? data : "") ||
+    `Permintaan gagal (HTTP ${status}).`;
+
+  const error = new Error(message);
+
+  error.status = status;
+  error.code = data?.code || data?.error_code || null;
+
+  return error;
+}
+
+/* ========================================================
    AUTH REQUEST
 ======================================================== */
 
@@ -29,26 +50,23 @@ async function authRequest(path, options = {}) {
     };
   }
 
-  const response = await supabaseRequest(
-    `/auth/v1${path}`,
-    requestOptions
-  );
+  let response;
+
+  try {
+    response = await supabaseRequest(
+      `/auth/v1${path}`,
+      requestOptions
+    );
+  } catch {
+    throw new Error(
+      "Tidak dapat menghubungi Supabase. Periksa koneksi internet."
+    );
+  }
 
   const data = await parseSupabaseResponse(response);
 
   if (!response.ok) {
-    const error = new Error(
-      data?.msg ||
-      data?.message ||
-      data?.error_description ||
-      data?.error ||
-      `Permintaan gagal (HTTP ${response.status}).`
-    );
-
-    error.status = response.status;
-    error.code = data?.code || data?.error_code || null;
-
-    throw error;
+    throw createAuthError(data, response.status);
   }
 
   return data;
@@ -62,9 +80,7 @@ function readStoredSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
 
-    if (!raw) {
-      return null;
-    }
+    if (!raw) return null;
 
     const session = JSON.parse(raw);
 
@@ -75,7 +91,6 @@ function readStoredSession() {
       typeof session.expires_at !== "number"
     ) {
       localStorage.removeItem(SESSION_KEY);
-
       return null;
     }
 
@@ -132,12 +147,12 @@ function clearSession() {
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {
-    // Ignore storage errors.
+    // Ignore unavailable browser storage.
   }
 }
 
 /* ========================================================
-   REFRESH TOKEN
+   REFRESH SESSION
 ======================================================== */
 
 async function refreshSession(session) {
@@ -155,17 +170,14 @@ async function refreshSession(session) {
 }
 
 /* ========================================================
-   CURRENT SESSION
+   GET CURRENT SESSION
 ======================================================== */
 
 export async function getCurrentSession() {
   let session = readStoredSession();
 
-  if (!session) {
-    return null;
-  }
+  if (!session) return null;
 
-  // Refresh before token expiration.
   if (session.expires_at <= Date.now() + 60000) {
     try {
       session = await refreshSession(session);
@@ -176,7 +188,6 @@ export async function getCurrentSession() {
         error.status === 403
       ) {
         clearSession();
-
         return null;
       }
 
@@ -184,7 +195,6 @@ export async function getCurrentSession() {
     }
   }
 
-  // Ask Supabase to verify the session.
   try {
     const user = await authRequest("/user", {
       accessToken: session.access_token
@@ -207,7 +217,6 @@ export async function getCurrentSession() {
     }
   }
 
-  // Try refreshing an expired access token.
   try {
     session = await refreshSession(session);
 
@@ -230,7 +239,6 @@ export async function getCurrentSession() {
       error.status === 403
     ) {
       clearSession();
-
       return null;
     }
 
@@ -243,27 +251,38 @@ export async function getCurrentSession() {
 ======================================================== */
 
 export async function isUsernameAvailable(username) {
-  const normalizedUsername = username
+  const normalized = username
     .trim()
     .toLowerCase();
 
-  if (!/^[a-z0-9_]{3,20}$/.test(normalizedUsername)) {
-    throw new Error("Format username tidak valid.");
+  if (!/^[a-z0-9_]{3,20}$/.test(normalized)) {
+    throw new Error(
+      "Username harus terdiri dari 3–20 karakter."
+    );
   }
 
   const path =
-    `/rest/v1/profiles?select=id&username=eq.${encodeURIComponent(normalizedUsername)}&limit=1`;
+    `/rest/v1/profiles?select=id&username=eq.${encodeURIComponent(normalized)}&limit=1`;
 
-  const response = await supabaseRequest(path, {
-    method: "GET"
-  });
+  let response;
+
+  try {
+    response = await supabaseRequest(path, {
+      method: "GET"
+    });
+  } catch {
+    throw new Error(
+      "Tidak dapat menghubungi database username."
+    );
+  }
 
   const data = await parseSupabaseResponse(response);
 
   if (!response.ok) {
     throw new Error(
       data?.message ||
-      "Tidak dapat memeriksa username."
+      data?.details ||
+      `Pemeriksaan username gagal (HTTP ${response.status}).`
     );
   }
 
@@ -271,7 +290,7 @@ export async function isUsernameAvailable(username) {
 }
 
 /* ========================================================
-   REGISTER
+   REGISTER ACCOUNT
 ======================================================== */
 
 export async function registerAccount({
@@ -291,9 +310,7 @@ export async function registerAccount({
     .toLowerCase();
 
   if (!/^[a-z0-9_]{3,20}$/.test(normalizedUsername)) {
-    throw new Error(
-      "Username harus memiliki 3–20 karakter."
-    );
+    throw new Error("Format username tidak valid.");
   }
 
   if (
@@ -301,7 +318,7 @@ export async function registerAccount({
     normalizedDisplayName.length > 30
   ) {
     throw new Error(
-      "Nama tampilan maksimal 30 karakter."
+      "Nama tampilan harus memiliki 1–30 karakter."
     );
   }
 
@@ -315,43 +332,110 @@ export async function registerAccount({
     );
   }
 
-  // Check duplicate username.
+  // Check username before calling Auth.
   const available = await isUsernameAvailable(
     normalizedUsername
   );
 
   if (!available) {
     throw new Error(
-      "Username sudah digunakan. Silakan pilih username lain."
+      "USERNAME_ALREADY_EXISTS"
     );
   }
 
-  // Supabase Auth handles duplicate email accounts.
-  const data = await authRequest("/signup", {
-    method: "POST",
-    body: {
-      email: normalizedEmail,
-      password,
+  let data;
 
-      data: {
-        username: normalizedUsername,
-        display_name: normalizedDisplayName
+  try {
+    data = await authRequest("/signup", {
+      method: "POST",
+      body: {
+        email: normalizedEmail,
+        password,
+
+        data: {
+          username: normalizedUsername,
+          display_name: normalizedDisplayName
+        }
       }
-    }
-  });
+    });
+  } catch (error) {
+    const message = String(
+      error.message || ""
+    ).toLowerCase();
 
-  // Immediate session is required because registration
-  // does not use email confirmation or OTP.
+    if (
+      message.includes("database error saving new user") ||
+      message.includes("database error creating new user")
+    ) {
+      throw new Error(
+        "SIGNUP_PROFILE_TRIGGER_ERROR"
+      );
+    }
+
+    if (
+      message.includes("already registered") ||
+      message.includes("user already exists")
+    ) {
+      throw new Error("EMAIL_ALREADY_EXISTS");
+    }
+
+    if (
+      message.includes("username_already_exists") ||
+      message.includes("duplicate key")
+    ) {
+      throw new Error("USERNAME_ALREADY_EXISTS");
+    }
+
+    throw error;
+  }
+
+  // With Confirm Email disabled, Supabase must
+  // return an access token and refresh token.
   if (
     !data.access_token ||
     !data.refresh_token
   ) {
     throw new Error(
-      "Pembuatan akun belum menghasilkan sesi. Pastikan Confirm Email dinonaktifkan pada Supabase."
+      "EMAIL_CONFIRMATION_STILL_ENABLED"
     );
   }
 
-  return saveSession(data);
+  const session = saveSession(data);
+
+  // Verify that the automatic profile trigger succeeded.
+  try {
+    const profilePath =
+      `/rest/v1/profiles?select=id,username,display_name&id=eq.${encodeURIComponent(session.user.id)}&limit=1`;
+
+    const response = await supabaseRequest(profilePath, {
+      method: "GET",
+      accessToken: session.access_token
+    });
+
+    const profile = await parseSupabaseResponse(response);
+
+    if (!response.ok) {
+      throw new Error("PROFILE_LOOKUP_FAILED");
+    }
+
+    if (!Array.isArray(profile) || profile.length !== 1) {
+      throw new Error("PROFILE_NOT_CREATED");
+    }
+  } catch (error) {
+    // Keep the account session. Do not automatically
+    // retry signup, which could create confusion.
+    if (error.message === "PROFILE_NOT_CREATED") {
+      throw new Error("PROFILE_NOT_CREATED");
+    }
+
+    if (error.message === "PROFILE_LOOKUP_FAILED") {
+      throw new Error("PROFILE_LOOKUP_FAILED");
+    }
+
+    throw error;
+  }
+
+  return session;
 }
 
 /* ========================================================
