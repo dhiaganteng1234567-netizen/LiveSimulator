@@ -10,21 +10,18 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
 
-  <script
-    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-    async
-    defer
-  ></script>
-
   <script type="module" src="/src/auth-page.js"></script>
 </head>
 
 <body data-page="register">
+
   <div class="auth-page">
 
     <header class="auth-header">
+
       <a class="brand" href="/">
         <img src="/logo.svg" alt="">
+
         <span class="brand-name">
           <strong>LIFE SIMULATOR</strong>
           <small>MMO</small>
@@ -32,14 +29,19 @@
       </a>
 
       <a class="back-link" href="/">
-        ← Kembali ke halaman awal
+        <span aria-hidden="true">←</span>
+        Kembali ke halaman awal
       </a>
+
     </header>
 
     <main class="auth-main register-main">
 
       <section class="auth-intro">
-        <span class="section-kicker">CREATE YOUR ACCOUNT</span>
+
+        <span class="section-kicker">
+          CREATE YOUR ACCOUNT
+        </span>
 
         <h1>
           Mulai cerita<br>
@@ -48,50 +50,76 @@
 
         <p>
           Buat akun untuk memasuki dunia LIFE SIMULATOR MMO
-          dan membangun kehidupan karaktermu.
+          dan mulai membangun kehidupan karakter.
         </p>
 
         <div class="registration-steps">
+
           <div class="registration-step">
+
             <span class="step-number">01</span>
+
             <div>
               <strong>Buat akun</strong>
-              <small>Username, email, dan kata sandi.</small>
+              <small>
+                Username, email, dan kata sandi.
+              </small>
             </div>
+
           </div>
 
           <div class="step-connector"></div>
 
           <div class="registration-step">
+
             <span class="step-number">02</span>
+
             <div>
-              <strong>CAPTCHA</strong>
-              <small>Pemeriksaan keamanan otomatis.</small>
+              <strong>Simpan akun</strong>
+              <small>
+                Akun terhubung ke database.
+              </small>
             </div>
+
           </div>
 
           <div class="step-connector"></div>
 
           <div class="registration-step">
+
             <span class="step-number">03</span>
+
             <div>
               <strong>Buat karakter</strong>
-              <small>Mulai kehidupan pertamamu.</small>
+              <small>
+                Tentukan identitas karakter pertamamu.
+              </small>
             </div>
+
           </div>
+
         </div>
+
       </section>
 
       <section class="auth-card register-card">
 
         <div class="auth-card-heading">
+
           <span class="auth-card-icon">＋</span>
 
           <div>
-            <span class="section-kicker">PLAYER REGISTRATION</span>
+            <span class="section-kicker">
+              PLAYER REGISTRATION
+            </span>
+
             <h2>Buat akun</h2>
-            <p>Isi informasi akunmu dengan benar.</p>
+
+            <p>
+              Isi informasi akunmu dengan benar.
+            </p>
           </div>
+
         </div>
 
         <div
@@ -102,10 +130,16 @@
           hidden
         ></div>
 
-        <form id="register-form" class="auth-form">
+        <form
+          id="register-form"
+          class="auth-form"
+        >
 
           <div class="form-field">
-            <label for="register-username">Username</label>
+
+            <label for="register-username">
+              Username
+            </label>
 
             <input
               id="register-username"
@@ -123,25 +157,33 @@
             <small class="field-hint">
               3–20 karakter, huruf, angka, atau underscore.
             </small>
+
           </div>
 
           <div class="form-field">
-            <label for="register-display-name">Nama tampilan</label>
+
+            <label for="register-display-name">
+              Nama tampilan
+            </label>
 
             <input
               id="register-display-name"
               name="display_name"
               type="text"
-              placeholder="Nama tampilan"
+              placeholder="Nama yang ditampilkan"
               minlength="1"
               maxlength="30"
               autocomplete="nickname"
               required
             >
+
           </div>
 
           <div class="form-field">
-            <label for="register-email">Email</label>
+
+            <label for="register-email">
+              Email
+            </label>
 
             <input
               id="register-email"
@@ -152,12 +194,17 @@
               autocomplete="email"
               required
             >
+
           </div>
 
           <div class="form-field">
-            <label for="register-password">Kata sandi</label>
+
+            <label for="register-password">
+              Kata sandi
+            </label>
 
             <div class="password-field">
+
               <input
                 id="register-password"
                 name="password"
@@ -172,13 +219,19 @@
                 class="password-toggle"
                 type="button"
                 data-password-toggle="register-password"
+                aria-label="Tampilkan kata sandi"
                 aria-pressed="false"
               >
                 Tampilkan
               </button>
+
             </div>
 
-            <div class="password-strength" id="password-strength">
+            <div
+              class="password-strength"
+              id="password-strength"
+            >
+
               <div class="strength-bars">
                 <span></span>
                 <span></span>
@@ -189,15 +242,19 @@
               <small id="strength-label">
                 Kekuatan kata sandi
               </small>
+
             </div>
+
           </div>
 
           <div class="form-field">
+
             <label for="register-confirm-password">
               Konfirmasi kata sandi
             </label>
 
             <div class="password-field">
+
               <input
                 id="register-confirm-password"
                 name="confirm_password"
@@ -212,24 +269,14 @@
                 class="password-toggle"
                 type="button"
                 data-password-toggle="register-confirm-password"
+                aria-label="Tampilkan kata sandi"
                 aria-pressed="false"
               >
                 Tampilkan
               </button>
+
             </div>
-          </div>
 
-          <div class="captcha-panel">
-            <span class="captcha-label">SECURITY VERIFICATION</span>
-
-            <div id="register-turnstile"></div>
-
-            <small
-              id="register-captcha-message"
-              class="captcha-caption"
-            >
-              Selesaikan pemeriksaan keamanan.
-            </small>
           </div>
 
           <button
@@ -246,16 +293,19 @@
           <span>Sudah memiliki akun?</span>
         </div>
 
-        <a class="button button-outline form-secondary" href="/login/">
+        <a
+          class="button button-outline form-secondary"
+          href="/login/"
+        >
           Login
         </a>
 
         <p class="auth-legal">
-          Jangan bagikan kata sandimu kepada siapa pun.
-          LIFE SIMULATOR MMO · 0.0.1
+          LIFE SIMULATOR MMO · VERSION 0.0.1
         </p>
 
       </section>
+
     </main>
 
     <footer class="auth-footer">
@@ -264,5 +314,6 @@
     </footer>
 
   </div>
+
 </body>
 </html>
