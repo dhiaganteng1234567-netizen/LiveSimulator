@@ -4,166 +4,303 @@ import {
 } from "./auth.js";
 
 import {
-  supabaseRequest,
-  parseSupabaseResponse
-} from "./supabase.js";
+  loadPlayerData,
+  uploadProfilePhoto,
+  formatNumber
+} from "./player-data.js";
+
+import {
+  initSoundEffects,
+  playSound
+} from "./sound.js";
 
 import {
   APP_URL,
   ROUTES
 } from "./config.js";
 
-const accountName = document.querySelector("#account-name");
-const accountUsername = document.querySelector("#account-username");
-const accountEmail = document.querySelector("#account-email");
-const accountRole = document.querySelector("#account-role");
+/* ========================================================
+   ELEMENTS
+======================================================== */
 
-const dashboardMessage = document.querySelector("#dashboard-message");
+const logoutButton = document.querySelector(
+  "#logout-button"
+);
 
-const logoutButton = document.querySelector("#logout-button");
+const photoInput = document.querySelector(
+  "#profile-photo-input"
+);
+
+const photoButton = document.querySelector(
+  "#change-photo-button"
+);
+
+const toast = document.querySelector(
+  "#dashboard-message"
+);
+
+let currentSession = null;
+let currentProfile = null;
+let currentCharacter = null;
+
+/* ========================================================
+   NAVIGATION
+======================================================== */
 
 function navigate(path) {
-  window.location.assign(new URL(path, APP_URL).toString());
+  window.location.assign(
+    new URL(path, APP_URL).toString()
+  );
 }
 
-function showMessage(message) {
-  dashboardMessage.textContent = message;
-  dashboardMessage.hidden = false;
+/* ========================================================
+   NOTIFICATIONS
+======================================================== */
+
+let toastTimeout = null;
+
+function showToast(message) {
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.hidden = false;
+
+  clearTimeout(toastTimeout);
+
+  toastTimeout = setTimeout(() => {
+    toast.hidden = true;
+  }, 3500);
 }
 
-async function loadPlayerProfile(session) {
-  const user = session.user;
+/* ========================================================
+   PROFILE PHOTO
+======================================================== */
 
-  accountEmail.textContent = user.email || "-";
+function initials(value) {
+  return String(value || "LS")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
+}
 
-  const metadata = user.user_metadata || {};
+function setImage(imageElement, fallbackElement, url, name) {
+  fallbackElement.textContent = initials(name);
 
-  const fallbackUsername = metadata.username || "player";
-  const fallbackDisplayName =
-    metadata.display_name || fallbackUsername;
-
-  accountName.textContent = fallbackDisplayName;
-  accountUsername.textContent = fallbackUsername;
-
-  const profilePath =
-    `/rest/v1/profiles?select=username,display_name,role&id=eq.${encodeURIComponent(user.id)}&limit=1`;
-
-  const response = await supabaseRequest(profilePath, {
-    method: "GET",
-    accessToken: session.access_token
-  });
-
-  const data = await parseSupabaseResponse(response);
-
-  if (!response.ok) {
-    throw new Error(
-      data?.message || "Tidak dapat memuat profil pemain."
-    );
+  if (!url) {
+    imageElement.removeAttribute("src");
+    imageElement.hidden = true;
+    fallbackElement.hidden = false;
+    return;
   }
 
-  if (Array.isArray(data) && data.length > 0) {
-    const profile = data[0];
+  imageElement.src = url;
+  imageElement.hidden = false;
+  fallbackElement.hidden = true;
 
-    accountUsername.textContent =
-      profile.username || fallbackUsername;
-
-    accountRole.textContent =
-      profile.role === "admin"
-        ? "Administrator"
-        : "Player";
-  }
-
-  // This label describes the current login session,
-  // not email verification.
-  const accountState = document.querySelector(".account-state");
-
-  if (accountState) {
-    accountState.textContent = "SESI AKUN AKTIF";
-  }
-
-  return {
-    fallbackDisplayName
+  imageElement.onerror = () => {
+    imageElement.hidden = true;
+    fallbackElement.hidden = false;
   };
 }
 
-async function loadCharacter(session) {
-  const path =
-    `/rest/v1/characters?select=id,character_name,gender,avatar_id,birth_place,nationality,city,biography&user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`;
+function renderProfilePhoto(profile, character) {
+  const playerName = character?.character_name ||
+    profile.display_name ||
+    profile.username;
 
-  const response = await supabaseRequest(path, {
-    method: "GET",
-    accessToken: session.access_token
-  });
+  document.querySelector("#photo-player-name").textContent =
+    playerName;
 
-  const data = await parseSupabaseResponse(response);
+  setImage(
+    document.querySelector("#header-profile-photo"),
+    document.querySelector("#header-photo-fallback"),
+    profile.avatar_url,
+    playerName
+  );
 
-  if (!response.ok) {
-    throw new Error(
-      data?.message ||
-      data?.details ||
-      "Tidak dapat memuat karakter."
-    );
-  }
-
-  return Array.isArray(data) && data.length
-    ? data[0]
-    : null;
+  setImage(
+    document.querySelector("#profile-photo"),
+    document.querySelector("#profile-photo-placeholder"),
+    profile.avatar_url,
+    playerName
+  );
 }
 
-function updateCharacterDashboard(character) {
-  accountName.textContent = character.character_name;
+/* ========================================================
+   CHARACTER AVATAR
+======================================================== */
 
-  const nextStepTitle =
-    document.querySelector(".next-step-content h2");
+const skinColors = {
+  light: "#f2c9aa",
+  fair: "#dfb18e",
+  medium: "#be8968",
+  tan: "#a87351",
+  brown: "#80543e",
+  dark: "#593b30"
+};
 
-  const nextStepDescription =
-    document.querySelector(".next-step-content p");
+const hairColors = {
+  black: "#27252a",
+  brown: "#633f2d",
+  blonde: "#cfaa55",
+  red: "#914a35",
+  gray: "#a6aab5",
+  blue: "#447eae"
+};
 
-  const nextStepTag =
-    document.querySelector(".coming-tag");
+const clothesColors = {
+  urban_blue: "#347bd0",
+  urban_gold: "#b18a48",
+  urban_green: "#317a5b",
+  urban_purple: "#7254b9",
+  urban_red: "#9e4356",
+  urban_silver: "#64788e"
+};
 
-  if (nextStepTitle) {
-    nextStepTitle.textContent = "Karakter berhasil dibuat.";
-  }
+function renderCharacter(character) {
+  const avatar = document.querySelector(
+    "#dashboard-avatar"
+  );
 
-  if (nextStepDescription) {
-    nextStepDescription.textContent =
-      "Identitas karaktermu sudah tersimpan. Kamu siap melanjutkan perjalanan di dunia LIFE SIMULATOR MMO.";
-  }
+  if (!avatar) return;
 
-  if (nextStepTag) {
-    nextStepTag.textContent = "MAIN DASHBOARD · PART 4";
-  }
+  avatar.style.setProperty(
+    "--skin-color",
+    skinColors[character.skin_tone] || skinColors.medium
+  );
+
+  avatar.style.setProperty(
+    "--hair-color",
+    hairColors[character.hair_color] || hairColors.black
+  );
+
+  avatar.style.setProperty(
+    "--clothes-color",
+    clothesColors[character.avatar_id] || clothesColors.urban_blue
+  );
+
+  avatar.dataset.hair = character.hair_style || "short";
+  avatar.dataset.clothing = character.clothing_style || "casual";
+  avatar.dataset.accessory = character.accessory_id || "none";
+
+  document.querySelector("#visual-character-name").textContent =
+    character.character_name.toUpperCase();
 }
 
-async function initializeDashboard() {
+/* ========================================================
+   RENDER PLAYER DATA
+======================================================== */
+
+function renderDashboard(data) {
+  const {
+    profile,
+    character,
+    stats
+  } = data;
+
+  currentProfile = profile;
+  currentCharacter = character;
+
+  const displayName = character.character_name;
+
+  document.querySelector("#welcome-name").textContent =
+    displayName;
+
+  document.querySelector("#header-character-name").textContent =
+    displayName;
+
+  document.querySelector("#header-username").textContent =
+    `@${profile.username}`;
+
+  document.querySelector("#player-city").textContent =
+    character.city;
+
+  document.querySelector("#player-nationality").textContent =
+    character.nationality;
+
+  document.querySelector("#player-birthplace").textContent =
+    character.birth_place;
+
+  renderProfilePhoto(profile, character);
+  renderCharacter(character);
+
+  const level = Number(stats?.level ?? 1);
+  const xp = Number(stats?.xp ?? 0);
+  const reputation = Number(stats?.reputation ?? 0);
+  const health = Number(stats?.health ?? 100);
+
+  document.querySelector("#stat-level").textContent =
+    formatNumber(level);
+
+  document.querySelector("#stat-xp").textContent =
+    formatNumber(xp);
+
+  document.querySelector("#stat-reputation").textContent =
+    formatNumber(reputation);
+
+  document.querySelector("#stat-health").textContent =
+    `${health}/100`;
+
+  document.querySelector("#progress-level").textContent =
+    formatNumber(level);
+
+  document.querySelector("#progress-xp").textContent =
+    `${formatNumber(xp)} XP`;
+}
+
+/* ========================================================
+   PROFILE PHOTO UPLOAD
+======================================================== */
+
+photoButton.addEventListener("click", () => {
+  photoInput.click();
+});
+
+photoInput.addEventListener("change", async () => {
+  const file = photoInput.files?.[0];
+
+  if (!file || !currentSession) return;
+
+  photoButton.disabled = true;
+  photoButton.textContent = "Mengunggah...";
+
   try {
-    const session = await getCurrentSession();
+    const url = await uploadProfilePhoto(
+      currentSession,
+      file
+    );
 
-    if (!session?.user) {
-      navigate(ROUTES.login);
-      return;
-    }
+    currentProfile.avatar_url = url;
 
-    await loadPlayerProfile(session);
+    renderProfilePhoto(
+      currentProfile,
+      currentCharacter
+    );
 
-    const character = await loadCharacter(session);
-
-    if (!character) {
-      navigate(ROUTES.characterCreation);
-      return;
-    }
-
-    updateCharacterDashboard(character);
+    showToast("Foto profil berhasil diperbarui.");
+    playSound("success");
 
   } catch (error) {
-    showMessage(
+    showToast(
       error instanceof Error
         ? error.message
-        : "Tidak dapat memuat akun."
+        : "Foto profil gagal diunggah."
     );
+
+    playSound("error");
+  } finally {
+    photoButton.disabled = false;
+    photoButton.textContent = "Ganti foto";
+
+    photoInput.value = "";
   }
-}
+});
+
+/* ========================================================
+   LOGOUT
+======================================================== */
 
 logoutButton.addEventListener("click", async () => {
   if (logoutButton.disabled) return;
@@ -173,9 +310,51 @@ logoutButton.addEventListener("click", async () => {
 
   try {
     await logout();
-  } finally {
+    navigate(ROUTES.home);
+  } catch {
     navigate(ROUTES.home);
   }
 });
+
+/* ========================================================
+   INITIALIZATION
+======================================================== */
+
+async function initializeDashboard() {
+  try {
+    currentSession = await getCurrentSession();
+
+    if (!currentSession?.user) {
+      navigate(ROUTES.login);
+      return;
+    }
+
+    const data = await loadPlayerData(
+      currentSession
+    );
+
+    if (!data.character) {
+      navigate(ROUTES.characterCreation);
+      return;
+    }
+
+    if (!data.stats) {
+      throw new Error(
+        "Statistik pemain belum ditemukan. Jalankan migration 006."
+      );
+    }
+
+    renderDashboard(data);
+
+  } catch (error) {
+    showToast(
+      error instanceof Error
+        ? error.message
+        : "Dashboard gagal dimuat."
+    );
+  }
+}
+
+initSoundEffects();
 
 initializeDashboard();
