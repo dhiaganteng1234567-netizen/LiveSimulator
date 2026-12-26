@@ -10,7 +10,8 @@ export const ROUTES = {
   login: "/login/",
   register: "/register/",
   characterCreation: "/character-creation/",
-  dashboard: "/dashboard/"
+  dashboard: "/dashboard/",
+  character: "/character/"
 };
 
 export const SUPABASE_URL =
