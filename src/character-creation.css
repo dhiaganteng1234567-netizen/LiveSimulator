@@ -107,6 +107,21 @@
   margin-top: 17px;
 }
 
+/* FORM ELEMENTS */
+
+.character-form .form-field {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.character-form .form-field label {
+  color: #d7e2f0;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.character-form .form-field input,
 .character-form .form-field select,
 .character-form .form-field textarea {
   width: 100%;
@@ -118,17 +133,19 @@
   outline: none;
   background: #101d30;
   color: var(--text);
-  font-size: 12px;
   font-family: inherit;
+  font-size: 12px;
 }
 
+.character-form .form-field input:focus,
 .character-form .form-field select:focus,
 .character-form .form-field textarea:focus {
   border-color: rgba(105, 169, 255, 0.68);
   box-shadow: 0 0 0 3px rgba(105, 169, 255, 0.09);
 }
 
-.character-form .form-field select:invalid {
+.character-form .form-field input::placeholder,
+.character-form .form-field textarea::placeholder {
   color: #697b92;
 }
 
@@ -138,11 +155,17 @@
   line-height: 1.7;
 }
 
+.field-hint {
+  color: var(--subtle);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 #biography-count {
   float: right;
 }
 
-/* AVATARS */
+/* OUTFIT SELECTION */
 
 .avatar-selection {
   display: grid;
@@ -240,7 +263,63 @@
   background: linear-gradient(145deg, #becbda, #53657b);
 }
 
-/* FORM ACTIONS */
+/* SKIN TONE SELECTION */
+
+.creation-skin-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.creation-skin-options label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.creation-skin-options label:has(input:checked) {
+  border-color: var(--blue);
+  background: rgba(105, 169, 255, 0.09);
+}
+
+.creation-skin-options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.creation-skin-options label:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.skin-dot {
+  width: 35px;
+  height: 35px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+
+.skin-light { background: #f2c9aa; }
+.skin-fair { background: #dfb18e; }
+.skin-medium { background: #be8968; }
+.skin-tan { background: #a87351; }
+.skin-brown { background: #80543e; }
+.skin-dark { background: #593b30; }
+
+.creation-skin-options small {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+}
+
+/* ACTIONS */
 
 .creation-actions {
   padding: 24px;
@@ -261,10 +340,6 @@
   font-size: 9px;
   line-height: 1.7;
   text-align: center;
-}
-
-.character-page .form-notice {
-  overflow-wrap: anywhere;
 }
 
 /* MOBILE */
@@ -316,6 +391,10 @@
 
   .avatar-tile {
     min-height: 110px;
+  }
+
+  .creation-skin-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .creation-actions {
