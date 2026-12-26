@@ -1,0 +1,86 @@
+/* Shared avatar customization for dashboard and profile page */
+
+.dashboard-avatar[data-hair="long"] .avatar-hair {
+  height: 70px;
+  border-radius: 48% 48% 10px 10px;
+}
+
+.dashboard-avatar[data-hair="curly"] .avatar-hair {
+  height: 36px;
+  border-radius: 48% 48% 30% 30%;
+  box-shadow:
+    -8px -4px 0 -1px var(--hair-color),
+    8px -4px 0 -1px var(--hair-color);
+}
+
+.dashboard-avatar[data-hair="wavy"] .avatar-hair {
+  height: 32px;
+}
+
+.dashboard-avatar[data-hair="fade"] .avatar-hair {
+  height: 17px;
+}
+
+.dashboard-avatar[data-hair="bun"] .avatar-hair::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--hair-color);
+}
+
+.dashboard-avatar[data-accessory="glasses"] .avatar-accessory,
+.dashboard-avatar[data-accessory="cap"] .avatar-accessory,
+.dashboard-avatar[data-accessory="headphones"] .avatar-accessory,
+.dashboard-avatar[data-accessory="necklace"] .avatar-accessory,
+.dashboard-avatar[data-accessory="earrings"] .avatar-accessory {
+  position: absolute;
+  z-index: 5;
+}
+
+.dashboard-avatar[data-accessory="glasses"] .avatar-accessory {
+  top: 34px;
+  width: 52px;
+  height: 17px;
+  border: 2px solid #253447;
+  border-radius: 6px;
+}
+
+.dashboard-avatar[data-accessory="cap"] .avatar-accessory {
+  top: 0;
+  width: 76px;
+  height: 25px;
+  border-radius: 50% 50% 5px 5px;
+  background: #263b58;
+}
+
+.dashboard-avatar[data-accessory="headphones"] .avatar-accessory {
+  top: 5px;
+  width: 77px;
+  height: 65px;
+  border: 5px solid #445b79;
+  border-bottom-color: transparent;
+  border-radius: 45% 45% 0 0;
+}
+
+.dashboard-avatar[data-accessory="necklace"] .avatar-accessory {
+  top: 88px;
+  width: 34px;
+  height: 16px;
+  border: 2px solid #e2bd78;
+  border-top: 0;
+  border-radius: 0 0 50% 50%;
+}
+
+.dashboard-avatar[data-accessory="earrings"] .avatar-accessory {
+  top: 57px;
+  left: 25px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #edc876;
+  box-shadow: 61px 0 #edc876;
+}
