@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+
+  <title>Character Profile | LIFE SIMULATOR MMO</title>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/dashboard.css">
+  <link rel="stylesheet" href="/src/character-profile.css">
+
+  <script type="module" src="/src/character-profile.js"></script>
+</head>
+
+<body data-page="character-profile">
+
+<div class="game-layout">
+
+  <aside class="game-sidebar">
+
+    <a class="game-logo" href="/dashboard/">
+      <img src="/logo.svg" alt="">
+
+      <span>
+        <strong>LIFE SIMULATOR</strong>
+        <small>ONLINE WORLD</small>
+      </span>
+    </a>
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <nav class="game-nav">
+
+      <a class="game-nav-item" href="/dashboard/">
+        <span class="nav-symbol">⌂</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a class="game-nav-item active" href="/character/">
+        <span class="nav-symbol">♙</span>
+        <span>Character</span>
+      </a>
+
+      <div class="sidebar-label secondary-label">
+        LIFE SYSTEMS
+      </div>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">▤</span>
+        <span>Education</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">▣</span>
+        <span>Career</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">✦</span>
+        <span>Skills</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">◇</span>
+        <span>Banking</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">▥</span>
+        <span>Business</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">⌂</span>
+        <span>Properties</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">▰</span>
+        <span>Vehicles</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">▧</span>
+        <span>Inventory</span>
+        <small>SOON</small>
+      </span>
+
+      <div class="sidebar-label secondary-label">
+        MULTIPLAYER
+      </div>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">◎</span>
+        <span>Social</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">♛</span>
+        <span>Leaderboard</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">⌖</span>
+        <span>World</span>
+        <small>SOON</small>
+      </span>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="sidebar-version">
+        <span>GAME VERSION</span>
+        <strong>0.0.1</strong>
+      </div>
+
+      <button
+        class="sidebar-logout"
+        id="logout-button"
+        type="button"
+      >
+        <span>↪</span>
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+  <div class="game-main">
+
+    <header class="game-topbar">
+
+      <div class="topbar-title">
+        <span class="section-kicker">PLAYER IDENTITY</span>
+        <h1>Character Profile</h1>
+      </div>
+
+      <div class="topbar-actions">
+
+        <button
+          class="sound-button"
+          type="button"
+          data-sound-toggle
+          aria-pressed="true"
+        >
+          ♫ Sound ON
+        </button>
+
+        <a href="/dashboard/" class="profile-back-link">
+          ← Dashboard
+        </a>
+
+      </div>
+
+    </header>
+
+    <main class="game-content character-profile-content">
+
+      <!-- PAGE HEADING -->
+
+      <section class="character-profile-heading">
+
+        <div>
+          <span class="section-kicker">YOUR CHARACTER</span>
+
+          <h2>Identitas karakter</h2>
+
+          <p>
+            Kelola profil dan kustomisasi penampilan karaktermu.
+          </p>
+        </div>
+
+        <span class="profile-version-badge">
+          CHARACTER SYSTEM
+        </span>
+
+      </section>
+
+      <!-- PROFILE IDENTITY -->
+
+      <section class="profile-identity-card">
+
+        <div class="profile-identity-photo">
+
+          <img
+            id="character-profile-photo"
+            alt="Foto profil"
+            hidden
+          >
+
+          <span
+            id="character-profile-photo-fallback"
+            class="character-photo-fallback"
+          >
+            LS
+          </span>
+
+        </div>
+
+        <div class="profile-identity-information">
+
+          <span class="section-kicker">PLAYER ACCOUNT</span>
+
+          <h3 id="profile-character-name">
+            Memuat karakter...
+          </h3>
+
+          <p id="profile-account-username">
+            @player
+          </p>
+
+          <p id="profile-account-email">
+            -
+          </p>
+
+          <input
+            id="character-photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          >
+
+          <button
+            id="character-change-photo"
+            class="photo-change-button"
+            type="button"
+          >
+            Ganti foto profil
+          </button>
+
+          <small class="profile-photo-hint">
+            JPG, PNG, WEBP · Maksimal 2 MB.
+          </small>
+
+        </div>
+
+      </section>
+
+      <!-- CHARACTER PREVIEW -->
+
+      <section class="character-preview-panel">
+
+        <div class="preview-information">
+
+          <span class="section-kicker">CHARACTER APPEARANCE</span>
+
+          <h3>Penampilan karakter</h3>
+
+          <p>
+            Pratinjau berubah ketika kamu mengatur kustomisasi.
+          </p>
+
+        </div>
+
+        <div class="character-preview-stage">
+
+          <div class="preview-circle"></div>
+
+          <div
+            id="profile-character-visual"
+            class="profile-avatar"
+          >
+
+            <div class="profile-avatar-hair"></div>
+
+            <div class="profile-avatar-head">
+              <div class="profile-avatar-eyes"></div>
+            </div>
+
+            <div class="profile-avatar-accessory"></div>
+
+            <div class="profile-avatar-neck"></div>
+
+            <div class="profile-avatar-clothing"></div>
+
+          </div>
+
+          <div class="preview-character-name">
+            <span>CHARACTER</span>
+            <strong id="preview-character-name">
+              PLAYER
+            </strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- CUSTOMIZATION FORM -->
+
+      <form id="character-profile-form">
+
+        <section class="customization-section">
+
+          <div class="customization-heading">
+            <span class="section-number">01</span>
+
+            <div>
+              <h3>Identitas karakter</h3>
+              <p>Kelola nama dan informasi karakter.</p>
+            </div>
+          </div>
+
+          <div class="customization-grid">
+
+            <div class="form-field">
+
+              <label for="edit-character-name">
+                Nama karakter
+              </label>
+
+              <input
+                id="edit-character-name"
+                name="character_name"
+                type="text"
+                minlength="2"
+                maxlength="24"
+                required
+              >
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="edit-gender">
+                Jenis kelamin
+              </label>
+
+              <select id="edit-gender" name="gender" required>
+                <option value="male">Laki-laki</option>
+                <option value="female">Perempuan</option>
+                <option value="other">Lainnya</option>
+              </select>
+
+            </div>
+
+          </div>
+
+          <div class="name-change-information">
+
+            <span class="name-change-symbol">✦</span>
+
+            <div>
+              <strong>Aturan perubahan nama</strong>
+
+              <p id="name-change-status">
+                Memeriksa aturan perubahan nama...
+              </p>
+
+              <small>
+                Username akun tidak dapat diubah.
+                Perubahan nama pertama gratis.
+              </small>
+            </div>
+
+          </div>
+
+          <div class="form-field biography-field">
+
+            <label for="edit-biography">
+              Biografi
+            </label>
+
+            <textarea
+              id="edit-biography"
+              name="biography"
+              rows="4"
+              maxlength="250"
+              placeholder="Ceritakan tentang karakter..."
+            ></textarea>
+
+            <small class="field-hint">
+              Maksimal 250 karakter.
+              <span id="edit-biography-count">0 / 250</span>
+            </small>
+
+          </div>
+
+        </section>
+
+        <section class="customization-section">
+
+          <div class="customization-heading">
+            <span class="section-number">02</span>
+
+            <div>
+              <h3>Rambut</h3>
+              <p>Pilih model dan warna rambut karakter.</p>
+            </div>
+          </div>
+
+          <div class="customization-grid">
+
+            <div class="form-field">
+
+              <label for="edit-hair-style">
+                Model rambut
+              </label>
+
+              <select id="edit-hair-style" name="hair_style">
+
+                <option value="short">Short</option>
+                <option value="long">Long</option>
+                <option value="curly">Curly</option>
+                <option value="wavy">Wavy</option>
+                <option value="bun">Bun</option>
+                <option value="fade">Fade</option>
+
+              </select>
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="edit-hair-color">
+                Warna rambut
+              </label>
+
+              <select id="edit-hair-color" name="hair_color">
+
+                <option value="black">Hitam</option>
+                <option value="brown">Cokelat</option>
+                <option value="blonde">Pirang</option>
+                <option value="red">Merah</option>
+                <option value="gray">Abu-abu</option>
+                <option value="blue">Biru</option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="customization-section">
+
+          <div class="customization-heading">
+            <span class="section-number">03</span>
+
+            <div>
+              <h3>Warna kulit</h3>
+              <p>Pilih warna tampilan karakter.</p>
+            </div>
+          </div>
+
+          <div class="skin-tone-options">
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="light">
+              <span class="skin-swatch skin-light"></span>
+              <small>Light</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="fair">
+              <span class="skin-swatch skin-fair"></span>
+              <small>Fair</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="medium">
+              <span class="skin-swatch skin-medium"></span>
+              <small>Medium</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="tan">
+              <span class="skin-swatch skin-tan"></span>
+              <small>Tan</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="brown">
+              <span class="skin-swatch skin-brown"></span>
+              <small>Brown</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="dark">
+              <span class="skin-swatch skin-dark"></span>
+              <small>Dark</small>
+            </label>
+
+          </div>
+
+        </section>
+
+        <section class="customization-section">
+
+          <div class="customization-heading">
+            <span class="section-number">04</span>
+
+            <div>
+              <h3>Pakaian dan aksesori</h3>
+              <p>Tentukan gaya karakter.</p>
+            </div>
+          </div>
+
+          <div class="customization-grid">
+
+            <div class="form-field">
+
+              <label for="edit-clothing">
+                Gaya pakaian
+              </label>
+
+              <select
+                id="edit-clothing"
+                name="clothing_style"
+              >
+                <option value="casual">Casual</option>
+                <option value="formal">Formal</option>
+                <option value="streetwear">Streetwear</option>
+                <option value="sporty">Sporty</option>
+                <option value="business">Business</option>
+                <option value="elegant">Elegant</option>
+              </select>
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="edit-accessory">
+                Aksesori
+              </label>
+
+              <select
+                id="edit-accessory"
+                name="accessory_id"
+              >
+                <option value="none">Tidak ada</option>
+                <option value="glasses">Kacamata</option>
+                <option value="cap">Topi</option>
+                <option value="headphones">Headphone</option>
+                <option value="necklace">Kalung</option>
+                <option value="earrings">Anting</option>
+              </select>
+
+            </div>
+
+            <div class="form-field">
+
+              <label for="edit-avatar">
+                Warna outfit
+              </label>
+
+              <select id="edit-avatar" name="avatar_id">
+                <option value="urban_blue">Blue</option>
+                <option value="urban_gold">Gold</option>
+                <option value="urban_green">Green</option>
+                <option value="urban_purple">Purple</option>
+                <option value="urban_red">Red</option>
+                <option value="urban_silver">Silver</option>
+              </select>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="customization-section">
+
+          <div class="customization-heading">
+            <span class="section-number">05</span>
+
+            <div>
+              <h3>Tempat dan kewarganegaraan</h3>
+              <p>Informasi lokasi kehidupan karakter.</p>
+            </div>
+          </div>
+
+          <div class="customization-grid">
+
+            <div class="form-field">
+              <label for="edit-birth-place">Tempat lahir</label>
+
+              <input
+                id="edit-birth-place"
+                name="birth_place"
+                type="text"
+                maxlength="100"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="edit-nationality">Kewarganegaraan</label>
+
+              <input
+                id="edit-nationality"
+                name="nationality"
+                type="text"
+                maxlength="80"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="edit-city">Kota tempat tinggal</label>
+
+              <input
+                id="edit-city"
+                name="city"
+                type="text"
+                maxlength="100"
+                required
+              >
+            </div>
+
+          </div>
+
+        </section>
+
+        <div
+          id="character-save-message"
+          class="form-notice"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <div class="character-save-actions">
+
+          <button
+            id="save-character-button"
+            class="button button-primary"
+            type="submit"
+          >
+            Simpan perubahan →
+          </button>
+
+          <a
+            href="/dashboard/"
+            class="button button-outline"
+          >
+            Kembali ke dashboard
+          </a>
+
+        </div>
+
+      </form>
+
+      <footer class="game-footer">
+        <span>LIFE SIMULATOR MMO</span>
+        <span>VERSION 0.0.1</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <nav class="mobile-game-nav">
+
+    <a class="mobile-nav-item" href="/dashboard/">
+      <span>⌂</span>
+      <small>Home</small>
+    </a>
+
+    <a class="mobile-nav-item active" href="/character/">
+      <span>♙</span>
+      <small>Character</small>
+    </a>
+
+    <span class="mobile-nav-item disabled-nav" aria-disabled="true">
+      <span>▤</span>
+      <small>Career</small>
+    </span>
+
+    <span class="mobile-nav-item disabled-nav" aria-disabled="true">
+      <span>◎</span>
+      <small>Social</small>
+    </span>
+
+  </nav>
+
+  <div
+    id="character-profile-toast"
+    class="dashboard-toast"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+</div>
+
+</body>
+</html>
