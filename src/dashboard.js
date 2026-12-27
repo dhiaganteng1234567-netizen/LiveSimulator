@@ -6,7 +6,8 @@ import {
 import {
   loadPlayerData,
   uploadProfilePhoto,
-  formatNumber
+  updateMyCharacter,
+  getNameChangeInfo
 } from "./player-data.js";
 
 import {
@@ -19,33 +20,29 @@ import {
   ROUTES
 } from "./config.js";
 
-/* ========================================================
-   ELEMENTS
-======================================================== */
+import {
+  getCountry,
+  populateCountrySelect
+} from "./countries.js";
 
-const logoutButton = document.querySelector(
-  "#logout-button"
-);
+const form = document.querySelector("#character-profile-form");
+const saveButton = document.querySelector("#save-character-button");
+const messageElement = document.querySelector("#character-save-message");
+const toast = document.querySelector("#character-profile-toast");
 
-const photoInput = document.querySelector(
-  "#profile-photo-input"
-);
+const photoInput = document.querySelector("#character-photo-input");
+const photoButton = document.querySelector("#character-change-photo");
 
-const photoButton = document.querySelector(
-  "#change-photo-button"
-);
+const biographyInput = document.querySelector("#edit-biography");
+const biographyCount = document.querySelector("#edit-biography-count");
 
-const toast = document.querySelector(
-  "#dashboard-message"
-);
+const nationalitySelect = document.querySelector("#edit-nationality");
+const logoutButton = document.querySelector("#logout-button");
 
 let currentSession = null;
 let currentProfile = null;
 let currentCharacter = null;
-
-/* ========================================================
-   NAVIGATION
-======================================================== */
+let toastTimeout = null;
 
 function navigate(path) {
   window.location.assign(
@@ -53,15 +50,19 @@ function navigate(path) {
   );
 }
 
-/* ========================================================
-   NOTIFICATIONS
-======================================================== */
+function setNotice(message, type = "error") {
+  messageElement.textContent = message;
+  messageElement.className = `form-notice notice-${type}`;
+  messageElement.hidden = !message;
+}
 
-let toastTimeout = null;
+function clearNotice() {
+  messageElement.textContent = "";
+  messageElement.hidden = true;
+  messageElement.className = "form-notice";
+}
 
 function showToast(message) {
-  if (!toast) return;
-
   toast.textContent = message;
   toast.hidden = false;
 
@@ -72,12 +73,17 @@ function showToast(message) {
   }, 3500);
 }
 
-/* ========================================================
-   PROFILE PHOTO
-======================================================== */
+function setLoading(loading) {
+  saveButton.disabled = loading;
+  saveButton.classList.toggle("is-loading", loading);
 
-function initials(value) {
-  return String(value || "LS")
+  saveButton.textContent = loading
+    ? "Menyimpan..."
+    : "Simpan perubahan →";
+}
+
+function initials(name) {
+  return String(name || "LS")
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -85,52 +91,86 @@ function initials(value) {
     .join("");
 }
 
-function setImage(imageElement, fallbackElement, url, name) {
-  fallbackElement.textContent = initials(name);
+function updateProfilePhoto(url, name) {
+  const image = document.querySelector("#character-profile-photo");
+  const fallback = document.querySelector(
+    "#character-profile-photo-fallback"
+  );
+
+  fallback.textContent = initials(name);
 
   if (!url) {
-    imageElement.removeAttribute("src");
-    imageElement.hidden = true;
-    fallbackElement.hidden = false;
+    image.hidden = true;
+    image.removeAttribute("src");
+    fallback.hidden = false;
     return;
   }
 
-  imageElement.src = url;
-  imageElement.hidden = false;
-  fallbackElement.hidden = true;
+  image.src = url;
+  image.hidden = false;
+  fallback.hidden = true;
 
-  imageElement.onerror = () => {
-    imageElement.hidden = true;
-    fallbackElement.hidden = false;
+  image.onerror = () => {
+    image.hidden = true;
+    fallback.hidden = false;
   };
 }
 
-function renderProfilePhoto(profile, character) {
-  const playerName = character?.character_name ||
-    profile.display_name ||
-    profile.username;
+function updateCountry(nationality) {
+  const country = getCountry(nationality);
 
-  document.querySelector("#photo-player-name").textContent =
-    playerName;
+  document.querySelector("#profile-country-flag").textContent =
+    country.flag;
 
-  setImage(
-    document.querySelector("#header-profile-photo"),
-    document.querySelector("#header-photo-fallback"),
-    profile.avatar_url,
-    playerName
-  );
-
-  setImage(
-    document.querySelector("#profile-photo"),
-    document.querySelector("#profile-photo-placeholder"),
-    profile.avatar_url,
-    playerName
-  );
+  document.querySelector("#profile-country-name").textContent =
+    country.name;
 }
 
-/* ========================================================
-   CHARACTER AVATAR
-======================================================== */
+if (photoButton && photoInput) {
+  photoButton.addEventListener("click", () => {
+    photoInput.click();
+  });
+
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
+
+    if (!file || !currentSession) return;
+
+    photoButton.disabled = true;
+    photoButton.textContent = "Mengunggah...";
+
+    try {
+      const url = await uploadProfilePhoto(
+        currentSession,
+        file
+      );
+
+      currentProfile.avatar_url = url;
+
+      updateProfilePhoto(
+        url,
+        currentCharacter.character_name
+      );
+
+      showToast("Foto profil berhasil diperbarui.");
+      playSound("success");
+
+    } catch (error) {
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Foto profil gagal diperbarui."
+      );
+
+      playSound("error");
+
+    } finally {
+      photoButton.disabled = false;
+      photoButton.textContent = "Ganti foto profil";
+      photoInput.value = "";
+    }
+  });
+}
 
 const skinColors = {
   light: "#f2c9aa",
@@ -150,7 +190,7 @@ const hairColors = {
   blue: "#447eae"
 };
 
-const clothesColors = {
+const outfitColors = {
   urban_blue: "#347bd0",
   urban_gold: "#b18a48",
   urban_green: "#317a5b",
@@ -159,168 +199,417 @@ const clothesColors = {
   urban_silver: "#64788e"
 };
 
-function renderCharacter(character) {
-  const avatar = document.querySelector(
-    "#dashboard-avatar"
-  );
+function updateCharacterPreview(character) {
+  const visual = document.querySelector("#profile-character-visual");
 
-  if (!avatar) return;
+  if (!visual) return;
 
-  avatar.style.setProperty(
+  visual.style.setProperty(
     "--skin-color",
     skinColors[character.skin_tone] || skinColors.medium
   );
 
-  avatar.style.setProperty(
+  visual.style.setProperty(
     "--hair-color",
     hairColors[character.hair_color] || hairColors.black
   );
 
-  avatar.style.setProperty(
+  visual.style.setProperty(
     "--clothes-color",
-    clothesColors[character.avatar_id] || clothesColors.urban_blue
+    outfitColors[character.avatar_id] || outfitColors.urban_blue
   );
 
-  avatar.dataset.hair = character.hair_style || "short";
-  avatar.dataset.clothing = character.clothing_style || "casual";
-  avatar.dataset.accessory = character.accessory_id || "none";
+  visual.dataset.hair = character.hair_style || "short";
+  visual.dataset.clothing = character.clothing_style || "casual";
+  visual.dataset.accessory = character.accessory_id || "none";
 
-  document.querySelector("#visual-character-name").textContent =
-    character.character_name.toUpperCase();
+  document.querySelector("#preview-character-name").textContent =
+    String(character.character_name || "PLAYER").toUpperCase();
 }
 
-/* ========================================================
-   RENDER PLAYER DATA
-======================================================== */
+function renderNameChangeStatus(character) {
+  const element = document.querySelector("#name-change-status");
+  const status = getNameChangeInfo(character);
 
-function renderDashboard(data) {
-  const {
-    profile,
-    character,
-    stats
-  } = data;
+  element.textContent = status.message;
 
-  currentProfile = profile;
-  currentCharacter = character;
+  element.style.color = status.canChange
+    ? "#62d6a3"
+    : "#e7bd73";
+}
 
-  const displayName = character.character_name;
+function setInputValue(id, value) {
+  const element = document.getElementById(id);
 
-  document.querySelector("#welcome-name").textContent =
-    displayName;
+  if (element) {
+    element.value = value ?? "";
+  }
+}
 
-  document.querySelector("#header-character-name").textContent =
-    displayName;
+function selectRadio(name, value) {
+  const radio = form.querySelector(
+    `input[name="${name}"][value="${value}"]`
+  );
 
-  document.querySelector("#header-username").textContent =
+  if (radio) {
+    radio.checked = true;
+  }
+}
+
+function genderLabel(value) {
+  const labels = {
+    male: "Laki-laki",
+    female: "Perempuan",
+    other: "Lainnya"
+  };
+
+  return labels[value] || "Tidak diketahui";
+}
+
+function populateProfile(data) {
+  currentProfile = data.profile;
+  currentCharacter = data.character;
+
+  const profile = data.profile;
+  const character = data.character;
+
+  document.querySelector("#profile-character-name").textContent =
+    character.character_name;
+
+  document.querySelector("#profile-account-username").textContent =
     `@${profile.username}`;
 
-  document.querySelector("#player-city").textContent =
-    character.city;
+  document.querySelector("#profile-account-email").textContent =
+    currentSession.user.email || "-";
 
-  document.querySelector("#player-nationality").textContent =
-    character.nationality;
+  document.querySelector("#profile-gender-label").textContent =
+    genderLabel(character.gender);
 
-  document.querySelector("#player-birthplace").textContent =
-    character.birth_place;
+  updateProfilePhoto(
+    profile.avatar_url,
+    character.character_name
+  );
 
-  renderProfilePhoto(profile, character);
-  renderCharacter(character);
+  updateCountry(character.nationality);
 
-  const level = Number(stats?.level ?? 1);
-  const xp = Number(stats?.xp ?? 0);
-  const reputation = Number(stats?.reputation ?? 0);
-  const health = Number(stats?.health ?? 100);
+  setInputValue(
+    "edit-character-name",
+    character.character_name
+  );
 
-  document.querySelector("#stat-level").textContent =
-    formatNumber(level);
+  setInputValue(
+    "edit-biography",
+    character.biography || ""
+  );
 
-  document.querySelector("#stat-xp").textContent =
-    formatNumber(xp);
+  setInputValue(
+    "edit-hair-style",
+    character.hair_style
+  );
 
-  document.querySelector("#stat-reputation").textContent =
-    formatNumber(reputation);
+  setInputValue(
+    "edit-hair-color",
+    character.hair_color
+  );
 
-  document.querySelector("#stat-health").textContent =
-    `${health}/100`;
+  setInputValue(
+    "edit-clothing",
+    character.clothing_style
+  );
 
-  document.querySelector("#progress-level").textContent =
-    formatNumber(level);
+  setInputValue(
+    "edit-accessory",
+    character.accessory_id
+  );
 
-  document.querySelector("#progress-xp").textContent =
-    `${formatNumber(xp)} XP`;
+  setInputValue(
+    "edit-avatar",
+    character.avatar_id
+  );
+
+  populateCountrySelect(
+    nationalitySelect,
+    character.nationality
+  );
+
+  setInputValue(
+    "edit-city",
+    character.city
+  );
+
+  selectRadio(
+    "skin_tone",
+    character.skin_tone
+  );
+
+  updateCharacterPreview(character);
+  renderNameChangeStatus(character);
+
+  biographyCount.textContent =
+    `${(character.biography || "").length} / 250`;
 }
 
-/* ========================================================
-   PROFILE PHOTO UPLOAD
-======================================================== */
+function getFormCharacter() {
+  const values = new FormData(form);
 
-photoButton.addEventListener("click", () => {
-  photoInput.click();
-});
+  return {
+    character_name: String(
+      values.get("character_name") || ""
+    ).trim(),
 
-photoInput.addEventListener("change", async () => {
-  const file = photoInput.files?.[0];
+    // Gender is taken from the saved character.
+    // The profile form has no gender editor.
+    gender: currentCharacter.gender,
 
-  if (!file || !currentSession) return;
+    avatar_id: String(
+      values.get("avatar_id") || ""
+    ),
 
-  photoButton.disabled = true;
-  photoButton.textContent = "Mengunggah...";
+    hair_style: String(
+      values.get("hair_style") || ""
+    ),
+
+    hair_color: String(
+      values.get("hair_color") || ""
+    ),
+
+    skin_tone: String(
+      values.get("skin_tone") || ""
+    ),
+
+    clothing_style: String(
+      values.get("clothing_style") || ""
+    ),
+
+    accessory_id: String(
+      values.get("accessory_id") || ""
+    ),
+
+    // Kept internally for compatibility with the existing database.
+    // Players can no longer edit or see this field.
+    birth_place: currentCharacter.birth_place ||
+      "Tidak dicantumkan",
+
+    nationality: String(
+      values.get("nationality") || ""
+    ).trim(),
+
+    city: String(
+      values.get("city") || ""
+    ).trim(),
+
+    biography: String(
+      values.get("biography") || ""
+    ).trim()
+  };
+}
+
+function validateCharacter(data) {
+  if (
+    data.character_name.length < 2 ||
+    data.character_name.length > 24
+  ) {
+    throw new Error(
+      "Nama karakter harus 2–24 karakter."
+    );
+  }
+
+  if (data.biography.length > 250) {
+    throw new Error(
+      "Biografi maksimal 250 karakter."
+    );
+  }
+
+  const choices = {
+    avatar_id: [
+      "urban_blue",
+      "urban_gold",
+      "urban_green",
+      "urban_purple",
+      "urban_red",
+      "urban_silver"
+    ],
+
+    hair_style: [
+      "short",
+      "long",
+      "curly",
+      "wavy",
+      "bun",
+      "fade"
+    ],
+
+    hair_color: [
+      "black",
+      "brown",
+      "blonde",
+      "red",
+      "gray",
+      "blue"
+    ],
+
+    skin_tone: [
+      "light",
+      "fair",
+      "medium",
+      "tan",
+      "brown",
+      "dark"
+    ],
+
+    clothing_style: [
+      "casual",
+      "formal",
+      "streetwear",
+      "sporty",
+      "business",
+      "elegant"
+    ],
+
+    accessory_id: [
+      "none",
+      "glasses",
+      "cap",
+      "headphones",
+      "necklace",
+      "earrings"
+    ]
+  };
+
+  for (const [field, allowed] of Object.entries(choices)) {
+    if (!allowed.includes(data[field])) {
+      throw new Error(`Pilihan ${field} tidak valid.`);
+    }
+  }
+
+  if (!getCountry(data.nationality).code) {
+    throw new Error("Pilih kewarganegaraan yang tersedia.");
+  }
+
+  if (
+    data.city.length < 2 ||
+    data.city.length > 100
+  ) {
+    throw new Error("Kota tempat tinggal tidak valid.");
+  }
+}
+
+function bindLivePreview() {
+  form.addEventListener("input", () => {
+    updateCharacterPreview(getFormCharacter());
+  });
+
+  form.addEventListener("change", () => {
+    updateCharacterPreview(getFormCharacter());
+    updateCountry(nationalitySelect.value);
+  });
+
+  biographyInput.addEventListener("input", () => {
+    biographyCount.textContent =
+      `${biographyInput.value.length} / 250`;
+  });
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  clearNotice();
+
+  if (!form.reportValidity()) return;
+
+  if (!currentSession || !currentCharacter) {
+    setNotice("Sesi pemain tidak ditemukan.");
+    return;
+  }
+
+  const data = getFormCharacter();
 
   try {
-    const url = await uploadProfilePhoto(
-      currentSession,
-      file
-    );
-
-    currentProfile.avatar_url = url;
-
-    renderProfilePhoto(
-      currentProfile,
-      currentCharacter
-    );
-
-    showToast("Foto profil berhasil diperbarui.");
-    playSound("success");
-
+    validateCharacter(data);
   } catch (error) {
-    showToast(
+    setNotice(
       error instanceof Error
         ? error.message
-        : "Foto profil gagal diunggah."
+        : "Data profil tidak valid."
     );
 
     playSound("error");
-  } finally {
-    photoButton.disabled = false;
-    photoButton.textContent = "Ganti foto";
-
-    photoInput.value = "";
+    return;
   }
-});
 
-/* ========================================================
-   LOGOUT
-======================================================== */
+  const nameHasChanged =
+    data.character_name !== currentCharacter.character_name;
 
-logoutButton.addEventListener("click", async () => {
-  if (logoutButton.disabled) return;
+  const renameStatus = getNameChangeInfo(currentCharacter);
 
-  logoutButton.disabled = true;
-  logoutButton.textContent = "Keluar...";
+  if (nameHasChanged && !renameStatus.canChange) {
+    setNotice(renameStatus.message);
+    playSound("error");
+    return;
+  }
+
+  setLoading(true);
 
   try {
-    await logout();
-    navigate(ROUTES.home);
-  } catch {
-    navigate(ROUTES.home);
+    await updateMyCharacter(
+      currentSession,
+      data
+    );
+
+    const refreshedData = await loadPlayerData(
+      currentSession
+    );
+
+    populateProfile(refreshedData);
+
+    setNotice(
+      "Profil berhasil diperbarui.",
+      "success"
+    );
+
+    showToast("Perubahan profil berhasil disimpan.");
+    playSound("save");
+
+  } catch (error) {
+    const message = String(error?.message || "");
+
+    if (message.includes("NAME_CHANGE_COOLDOWN")) {
+      setNotice(
+        "Nama hanya bisa diubah sekali setiap tujuh hari setelah perubahan pertama."
+      );
+    } else if (message.includes("GENDER_CANNOT_BE_CHANGED")) {
+      setNotice(
+        "Jenis kelamin tidak dapat diubah setelah karakter dibuat."
+      );
+    } else if (message.includes("CHARACTER_NOT_FOUND")) {
+      setNotice("Profil karakter tidak ditemukan.");
+    } else if (message.includes("AUTHENTICATION_REQUIRED")) {
+      setNotice("Sesi login tidak valid.");
+      navigate(ROUTES.login);
+    } else {
+      setNotice(message || "Gagal menyimpan profil.");
+    }
+
+    playSound("error");
+
+  } finally {
+    setLoading(false);
   }
 });
 
-/* ========================================================
-   INITIALIZATION
-======================================================== */
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
 
-async function initializeDashboard() {
+    try {
+      await logout();
+    } finally {
+      navigate(ROUTES.home);
+    }
+  });
+}
+
+async function initializeCharacterProfile() {
   try {
     currentSession = await getCurrentSession();
 
@@ -329,32 +618,24 @@ async function initializeDashboard() {
       return;
     }
 
-    const data = await loadPlayerData(
-      currentSession
-    );
+    const data = await loadPlayerData(currentSession);
 
     if (!data.character) {
       navigate(ROUTES.characterCreation);
       return;
     }
 
-    if (!data.stats) {
-      throw new Error(
-        "Statistik pemain belum ditemukan. Jalankan migration 006."
-      );
-    }
-
-    renderDashboard(data);
+    populateProfile(data);
+    bindLivePreview();
 
   } catch (error) {
-    showToast(
+    setNotice(
       error instanceof Error
         ? error.message
-        : "Dashboard gagal dimuat."
+        : "Profil gagal dimuat."
     );
   }
 }
 
 initSoundEffects();
-
-initializeDashboard();
+initializeCharacterProfile();
