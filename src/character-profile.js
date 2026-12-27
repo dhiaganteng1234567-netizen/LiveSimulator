@@ -20,55 +20,29 @@ import {
   ROUTES
 } from "./config.js";
 
-/* ========================================================
-   ELEMENTS
-======================================================== */
+import {
+  getCountry,
+  populateCountrySelect
+} from "./countries.js";
 
-const form = document.querySelector(
-  "#character-profile-form"
-);
+const form = document.querySelector("#character-profile-form");
+const saveButton = document.querySelector("#save-character-button");
+const messageElement = document.querySelector("#character-save-message");
+const toast = document.querySelector("#character-profile-toast");
 
-const saveButton = document.querySelector(
-  "#save-character-button"
-);
+const photoInput = document.querySelector("#character-photo-input");
+const photoButton = document.querySelector("#character-change-photo");
 
-const messageElement = document.querySelector(
-  "#character-save-message"
-);
+const biographyInput = document.querySelector("#edit-biography");
+const biographyCount = document.querySelector("#edit-biography-count");
 
-const toast = document.querySelector(
-  "#character-profile-toast"
-);
-
-const photoInput = document.querySelector(
-  "#character-photo-input"
-);
-
-const photoButton = document.querySelector(
-  "#character-change-photo"
-);
-
-const biographyInput = document.querySelector(
-  "#edit-biography"
-);
-
-const biographyCount = document.querySelector(
-  "#edit-biography-count"
-);
-
-const logoutButton = document.querySelector(
-  "#logout-button"
-);
+const nationalitySelect = document.querySelector("#edit-nationality");
+const logoutButton = document.querySelector("#logout-button");
 
 let currentSession = null;
 let currentProfile = null;
 let currentCharacter = null;
-
 let toastTimeout = null;
-
-/* ========================================================
-   NAVIGATION
-======================================================== */
 
 function navigate(path) {
   window.location.assign(
@@ -76,16 +50,9 @@ function navigate(path) {
   );
 }
 
-/* ========================================================
-   NOTIFICATIONS
-======================================================== */
-
 function setNotice(message, type = "error") {
   messageElement.textContent = message;
-
-  messageElement.className =
-    `form-notice notice-${type}`;
-
+  messageElement.className = `form-notice notice-${type}`;
   messageElement.hidden = !message;
 }
 
@@ -106,26 +73,14 @@ function showToast(message) {
   }, 3500);
 }
 
-/* ========================================================
-   BUTTON LOADING
-======================================================== */
-
 function setLoading(loading) {
   saveButton.disabled = loading;
-
-  saveButton.classList.toggle(
-    "is-loading",
-    loading
-  );
+  saveButton.classList.toggle("is-loading", loading);
 
   saveButton.textContent = loading
     ? "Menyimpan..."
     : "Simpan perubahan →";
 }
-
-/* ========================================================
-   PROFILE PHOTO
-======================================================== */
 
 function initials(name) {
   return String(name || "LS")
@@ -137,10 +92,7 @@ function initials(name) {
 }
 
 function updateProfilePhoto(url, name) {
-  const image = document.querySelector(
-    "#character-profile-photo"
-  );
-
+  const image = document.querySelector("#character-profile-photo");
   const fallback = document.querySelector(
     "#character-profile-photo-fallback"
   );
@@ -150,14 +102,11 @@ function updateProfilePhoto(url, name) {
   if (!url) {
     image.hidden = true;
     image.removeAttribute("src");
-
     fallback.hidden = false;
-
     return;
   }
 
   image.src = url;
-
   image.hidden = false;
   fallback.hidden = true;
 
@@ -167,55 +116,61 @@ function updateProfilePhoto(url, name) {
   };
 }
 
-photoButton.addEventListener("click", () => {
-  photoInput.click();
-});
+function updateCountry(nationality) {
+  const country = getCountry(nationality);
 
-photoInput.addEventListener("change", async () => {
-  const file = photoInput.files?.[0];
+  document.querySelector("#profile-country-flag").textContent =
+    country.flag;
 
-  if (!file || !currentSession) return;
+  document.querySelector("#profile-country-name").textContent =
+    country.name;
+}
 
-  photoButton.disabled = true;
-  photoButton.textContent = "Mengunggah...";
+if (photoButton && photoInput) {
+  photoButton.addEventListener("click", () => {
+    photoInput.click();
+  });
 
-  try {
-    const url = await uploadProfilePhoto(
-      currentSession,
-      file
-    );
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
 
-    currentProfile.avatar_url = url;
+    if (!file || !currentSession) return;
 
-    updateProfilePhoto(
-      url,
-      currentCharacter.character_name
-    );
+    photoButton.disabled = true;
+    photoButton.textContent = "Mengunggah...";
 
-    showToast("Foto profil berhasil diperbarui.");
+    try {
+      const url = await uploadProfilePhoto(
+        currentSession,
+        file
+      );
 
-    playSound("success");
+      currentProfile.avatar_url = url;
 
-  } catch (error) {
-    showToast(
-      error instanceof Error
-        ? error.message
-        : "Foto profil gagal diperbarui."
-    );
+      updateProfilePhoto(
+        url,
+        currentCharacter.character_name
+      );
 
-    playSound("error");
+      showToast("Foto profil berhasil diperbarui.");
+      playSound("success");
 
-  } finally {
-    photoButton.disabled = false;
-    photoButton.textContent = "Ganti foto profil";
+    } catch (error) {
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Foto profil gagal diperbarui."
+      );
 
-    photoInput.value = "";
-  }
-});
+      playSound("error");
 
-/* ========================================================
-   CHARACTER VISUAL
-======================================================== */
+    } finally {
+      photoButton.disabled = false;
+      photoButton.textContent = "Ganti foto profil";
+      photoInput.value = "";
+    }
+  });
+}
 
 const skinColors = {
   light: "#f2c9aa",
@@ -245,9 +200,7 @@ const outfitColors = {
 };
 
 function updateCharacterPreview(character) {
-  const visual = document.querySelector(
-    "#profile-character-visual"
-  );
+  const visual = document.querySelector("#profile-character-visual");
 
   if (!visual) return;
 
@@ -266,24 +219,16 @@ function updateCharacterPreview(character) {
     outfitColors[character.avatar_id] || outfitColors.urban_blue
   );
 
-  visual.dataset.hair = character.hair_style;
-  visual.dataset.clothing = character.clothing_style;
-  visual.dataset.accessory = character.accessory_id;
+  visual.dataset.hair = character.hair_style || "short";
+  visual.dataset.clothing = character.clothing_style || "casual";
+  visual.dataset.accessory = character.accessory_id || "none";
 
-  document.querySelector(
-    "#preview-character-name"
-  ).textContent = character.character_name.toUpperCase();
+  document.querySelector("#preview-character-name").textContent =
+    String(character.character_name || "PLAYER").toUpperCase();
 }
 
-/* ========================================================
-   NAME CHANGE STATUS
-======================================================== */
-
 function renderNameChangeStatus(character) {
-  const element = document.querySelector(
-    "#name-change-status"
-  );
-
+  const element = document.querySelector("#name-change-status");
   const status = getNameChangeInfo(character);
 
   element.textContent = status.message;
@@ -293,24 +238,12 @@ function renderNameChangeStatus(character) {
     : "#e7bd73";
 }
 
-/* ========================================================
-   FORM VALUES
-======================================================== */
-
 function setInputValue(id, value) {
   const element = document.getElementById(id);
 
   if (element) {
     element.value = value ?? "";
   }
-}
-
-function getSelectedRadio(name) {
-  const selected = form.querySelector(
-    `input[name="${name}"]:checked`
-  );
-
-  return selected?.value || "";
 }
 
 function selectRadio(name, value) {
@@ -323,9 +256,15 @@ function selectRadio(name, value) {
   }
 }
 
-/* ========================================================
-   FILL FORM
-======================================================== */
+function genderLabel(value) {
+  const labels = {
+    male: "Laki-laki",
+    female: "Perempuan",
+    other: "Lainnya"
+  };
+
+  return labels[value] || "Tidak diketahui";
+}
 
 function populateProfile(data) {
   currentProfile = data.profile;
@@ -334,22 +273,24 @@ function populateProfile(data) {
   const profile = data.profile;
   const character = data.character;
 
-  document.querySelector(
-    "#profile-character-name"
-  ).textContent = character.character_name;
+  document.querySelector("#profile-character-name").textContent =
+    character.character_name;
 
-  document.querySelector(
-    "#profile-account-username"
-  ).textContent = `@${profile.username}`;
+  document.querySelector("#profile-account-username").textContent =
+    `@${profile.username}`;
 
-  document.querySelector(
-    "#profile-account-email"
-  ).textContent = currentSession.user.email || "-";
+  document.querySelector("#profile-account-email").textContent =
+    currentSession.user.email || "-";
+
+  document.querySelector("#profile-gender-label").textContent =
+    genderLabel(character.gender);
 
   updateProfilePhoto(
     profile.avatar_url,
     character.character_name
   );
+
+  updateCountry(character.nationality);
 
   setInputValue(
     "edit-character-name",
@@ -357,13 +298,8 @@ function populateProfile(data) {
   );
 
   setInputValue(
-    "edit-gender",
-    character.gender
-  );
-
-  setInputValue(
     "edit-biography",
-    character.biography
+    character.biography || ""
   );
 
   setInputValue(
@@ -391,13 +327,8 @@ function populateProfile(data) {
     character.avatar_id
   );
 
-  setInputValue(
-    "edit-birth-place",
-    character.birth_place
-  );
-
-  setInputValue(
-    "edit-nationality",
+  populateCountrySelect(
+    nationalitySelect,
     character.nationality
   );
 
@@ -412,16 +343,11 @@ function populateProfile(data) {
   );
 
   updateCharacterPreview(character);
-
   renderNameChangeStatus(character);
 
   biographyCount.textContent =
-    `${character.biography.length} / 250`;
+    `${(character.biography || "").length} / 250`;
 }
-
-/* ========================================================
-   LIVE PREVIEW
-======================================================== */
 
 function getFormCharacter() {
   const values = new FormData(form);
@@ -431,9 +357,9 @@ function getFormCharacter() {
       values.get("character_name") || ""
     ).trim(),
 
-    gender: String(
-      values.get("gender") || ""
-    ),
+    // Gender is taken from the saved character.
+    // The profile form has no gender editor.
+    gender: currentCharacter.gender,
 
     avatar_id: String(
       values.get("avatar_id") || ""
@@ -459,9 +385,10 @@ function getFormCharacter() {
       values.get("accessory_id") || ""
     ),
 
-    birth_place: String(
-      values.get("birth_place") || ""
-    ).trim(),
+    // Kept internally for compatibility with the existing database.
+    // Players can no longer edit or see this field.
+    birth_place: currentCharacter.birth_place ||
+      "Tidak dicantumkan",
 
     nationality: String(
       values.get("nationality") || ""
@@ -476,25 +403,6 @@ function getFormCharacter() {
     ).trim()
   };
 }
-
-function bindLivePreview() {
-  form.addEventListener("input", () => {
-    updateCharacterPreview(getFormCharacter());
-  });
-
-  form.addEventListener("change", () => {
-    updateCharacterPreview(getFormCharacter());
-  });
-
-  biographyInput.addEventListener("input", () => {
-    biographyCount.textContent =
-      `${biographyInput.value.length} / 250`;
-  });
-}
-
-/* ========================================================
-   VALIDATION
-======================================================== */
 
 function validateCharacter(data) {
   if (
@@ -513,8 +421,6 @@ function validateCharacter(data) {
   }
 
   const choices = {
-    gender: ["male", "female", "other"],
-
     avatar_id: [
       "urban_blue",
       "urban_gold",
@@ -572,28 +478,37 @@ function validateCharacter(data) {
 
   for (const [field, allowed] of Object.entries(choices)) {
     if (!allowed.includes(data[field])) {
-      throw new Error(
-        `Pilihan ${field} tidak valid.`
-      );
+      throw new Error(`Pilihan ${field} tidak valid.`);
     }
   }
 
-  if (data.birth_place.length < 2 || data.birth_place.length > 100) {
-    throw new Error("Tempat lahir tidak valid.");
+  if (!getCountry(data.nationality).code) {
+    throw new Error("Pilih kewarganegaraan yang tersedia.");
   }
 
-  if (data.nationality.length < 2 || data.nationality.length > 80) {
-    throw new Error("Kewarganegaraan tidak valid.");
-  }
-
-  if (data.city.length < 2 || data.city.length > 100) {
+  if (
+    data.city.length < 2 ||
+    data.city.length > 100
+  ) {
     throw new Error("Kota tempat tinggal tidak valid.");
   }
 }
 
-/* ========================================================
-   SAVE CHARACTER
-======================================================== */
+function bindLivePreview() {
+  form.addEventListener("input", () => {
+    updateCharacterPreview(getFormCharacter());
+  });
+
+  form.addEventListener("change", () => {
+    updateCharacterPreview(getFormCharacter());
+    updateCountry(nationalitySelect.value);
+  });
+
+  biographyInput.addEventListener("input", () => {
+    biographyCount.textContent =
+      `${biographyInput.value.length} / 250`;
+  });
+}
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -612,7 +527,12 @@ form.addEventListener("submit", async (event) => {
   try {
     validateCharacter(data);
   } catch (error) {
-    setNotice(error.message);
+    setNotice(
+      error instanceof Error
+        ? error.message
+        : "Data profil tidak valid."
+    );
+
     playSound("error");
     return;
   }
@@ -620,19 +540,10 @@ form.addEventListener("submit", async (event) => {
   const nameHasChanged =
     data.character_name !== currentCharacter.character_name;
 
-  const renameStatus = getNameChangeInfo(
-    currentCharacter
-  );
+  const renameStatus = getNameChangeInfo(currentCharacter);
 
-  if (
-    nameHasChanged &&
-    !renameStatus.canChange
-  ) {
-    setNotice(
-      renameStatus.message,
-      "error"
-    );
-
+  if (nameHasChanged && !renameStatus.canChange) {
+    setNotice(renameStatus.message);
     playSound("error");
     return;
   }
@@ -652,29 +563,31 @@ form.addEventListener("submit", async (event) => {
     populateProfile(refreshedData);
 
     setNotice(
-      "Perubahan karakter berhasil disimpan.",
+      "Profil berhasil diperbarui.",
       "success"
     );
 
+    showToast("Perubahan profil berhasil disimpan.");
     playSound("save");
-
-    showToast("Karakter berhasil diperbarui.");
 
   } catch (error) {
     const message = String(error?.message || "");
 
     if (message.includes("NAME_CHANGE_COOLDOWN")) {
       setNotice(
-        "Nama hanya bisa diubah sekali setiap tujuh hari setelah perubahan pertama.",
-        "error"
+        "Nama hanya bisa diubah sekali setiap tujuh hari setelah perubahan pertama."
+      );
+    } else if (message.includes("GENDER_CANNOT_BE_CHANGED")) {
+      setNotice(
+        "Jenis kelamin tidak dapat diubah setelah karakter dibuat."
       );
     } else if (message.includes("CHARACTER_NOT_FOUND")) {
-      setNotice("Karakter tidak ditemukan.", "error");
+      setNotice("Profil karakter tidak ditemukan.");
     } else if (message.includes("AUTHENTICATION_REQUIRED")) {
-      setNotice("Sesi login tidak valid. Silakan login kembali.", "error");
+      setNotice("Sesi login tidak valid.");
       navigate(ROUTES.login);
     } else {
-      setNotice(message || "Gagal menyimpan karakter.", "error");
+      setNotice(message || "Gagal menyimpan profil.");
     }
 
     playSound("error");
@@ -684,25 +597,17 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-/* ========================================================
-   LOGOUT
-======================================================== */
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
 
-logoutButton.addEventListener("click", async () => {
-  if (logoutButton.disabled) return;
-
-  logoutButton.disabled = true;
-
-  try {
-    await logout();
-  } finally {
-    navigate(ROUTES.home);
-  }
-});
-
-/* ========================================================
-   INITIALIZATION
-======================================================== */
+    try {
+      await logout();
+    } finally {
+      navigate(ROUTES.home);
+    }
+  });
+}
 
 async function initializeCharacterProfile() {
   try {
@@ -713,9 +618,7 @@ async function initializeCharacterProfile() {
       return;
     }
 
-    const data = await loadPlayerData(
-      currentSession
-    );
+    const data = await loadPlayerData(currentSession);
 
     if (!data.character) {
       navigate(ROUTES.characterCreation);
@@ -723,7 +626,6 @@ async function initializeCharacterProfile() {
     }
 
     populateProfile(data);
-
     bindLivePreview();
 
   } catch (error) {
@@ -736,5 +638,4 @@ async function initializeCharacterProfile() {
 }
 
 initSoundEffects();
-
 initializeCharacterProfile();
