@@ -8,9 +8,9 @@
   <title>Character Creation | LIFE SIMULATOR MMO</title>
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-
   <link rel="stylesheet" href="/src/styles.css">
   <link rel="stylesheet" href="/src/character-creation.css">
+  <link rel="stylesheet" href="/src/account-ui.css">
 
   <script type="module" src="/src/character-creation.js"></script>
 </head>
@@ -20,9 +20,8 @@
 <div class="character-page">
 
   <header class="character-header">
-
-    <a class="brand" href="/dashboard/">
-      <img src="/logo.svg" alt="">
+    <a class="brand" href="/">
+      <img src="/logo.svg" alt="LIFE SIMULATOR MMO">
 
       <span class="brand-name">
         <strong>LIFE SIMULATOR</strong>
@@ -34,16 +33,12 @@
       <span class="account-state-dot"></span>
       <span id="creation-username">MEMUAT AKUN...</span>
     </div>
-
   </header>
 
   <main class="character-main">
 
     <div class="creation-heading">
-
-      <span class="section-kicker">
-        YOUR LIFE STARTS HERE
-      </span>
+      <span class="section-kicker">YOUR LIFE STARTS HERE</span>
 
       <h1>
         Buat karakter<br>
@@ -51,32 +46,24 @@
       </h1>
 
       <p>
-        Tentukan identitas dan penampilan karakter
-        yang akan menjalani kehidupan di dunia modern.
+        Tentukan identitas, kewarganegaraan,
+        dan penampilan awal pemainmu.
       </p>
-
     </div>
 
     <form id="character-form" class="character-form">
 
-      <!-- IDENTITY -->
-
       <section class="creation-section">
-
         <div class="creation-section-title">
           <span class="section-number">01</span>
-
           <div>
-            <h2>Identitas karakter</h2>
-            <p>Informasi dasar karakter pemain.</p>
+            <h2>Identitas</h2>
+            <p>Informasi utama pemain.</p>
           </div>
         </div>
 
         <div class="form-field">
-          <label for="character-name">
-            Nama karakter
-          </label>
-
+          <label for="character-name">Nama karakter</label>
           <input
             id="character-name"
             name="character_name"
@@ -91,169 +78,68 @@
         <div class="character-form-grid">
 
           <div class="form-field">
-            <label for="character-gender">
-              Jenis kelamin
-            </label>
-
-            <select
-              id="character-gender"
-              name="gender"
-              required
-            >
-              <option value="">Pilih gender</option>
+            <label for="character-gender">Jenis kelamin</label>
+            <select id="character-gender" name="gender" required>
+              <option value="">Pilih jenis kelamin</option>
               <option value="male">Laki-laki</option>
               <option value="female">Perempuan</option>
               <option value="other">Lainnya</option>
             </select>
+            <small>Jenis kelamin tidak dapat diubah setelah karakter dibuat.</small>
           </div>
 
           <div class="form-field">
-            <label for="character-nationality">
-              Kewarganegaraan
-            </label>
-
-            <input
+            <label for="character-nationality">Kewarganegaraan</label>
+            <select
               id="character-nationality"
               name="nationality"
+              required
+            >
+              <option value="">Memuat negara...</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="character-city">Kota tempat tinggal</label>
+            <input
+              id="character-city"
+              name="city"
               type="text"
-              placeholder="Contoh: Indonesia"
-              minlength="2"
-              maxlength="80"
+              maxlength="100"
+              placeholder="Contoh: Jakarta"
               required
             >
           </div>
 
         </div>
-
       </section>
 
-      <!-- AVATAR COLOR -->
-
       <section class="creation-section">
-
         <div class="creation-section-title">
           <span class="section-number">02</span>
-
           <div>
-            <h2>Warna outfit</h2>
-            <p>Pilih warna dasar pakaian karakter.</p>
-          </div>
-        </div>
-
-        <div class="avatar-selection">
-
-          <label class="avatar-option">
-            <input
-              type="radio"
-              name="avatar_id"
-              value="urban_blue"
-              required
-              checked
-            >
-
-            <span class="avatar-tile avatar-blue">
-              <span class="avatar-head"></span>
-              <span class="avatar-body"></span>
-              <small>Blue</small>
-            </span>
-          </label>
-
-          <label class="avatar-option">
-            <input
-              type="radio"
-              name="avatar_id"
-              value="urban_gold"
-            >
-
-            <span class="avatar-tile avatar-gold">
-              <span class="avatar-head"></span>
-              <span class="avatar-body"></span>
-              <small>Gold</small>
-            </span>
-          </label>
-
-          <label class="avatar-option">
-            <input
-              type="radio"
-              name="avatar_id"
-              value="urban_green"
-            >
-
-            <span class="avatar-tile avatar-green">
-              <span class="avatar-head"></span>
-              <span class="avatar-body"></span>
-              <small>Green</small>
-            </span>
-          </label>
-
-          <label class="avatar-option">
-            <input
-              type="radio"
-              name="avatar_id"
-              value="urban_purple"
-            >
-
-            <span class="avatar-tile avatar-purple">
-              <span class="avatar-head"></span>
-              <span class="avatar-body"></span>
-              <small>Purple</small>
-            </span>
-          </label>
-
-          <label class="avatar-option">
-            <input
-              type="radio"
-              name="avatar_id"
-              value="urban_red"
-            >
-
-            <span class="avatar-tile avatar-red">
-              <span class="avatar-head"></span>
-              <span class="avatar-body"></span>
-              <small>Red</small>
-            </span>
-          </label>
-
-          <label class="avatar-option">
-            <input
-              type="radio"
-              name="avatar_id"
-              value="urban_silver"
-            >
-
-            <span class="avatar-tile avatar-silver">
-              <span class="avatar-head"></span>
-              <span class="avatar-body"></span>
-              <small>Silver</small>
-            </span>
-          </label>
-
-        </div>
-
-      </section>
-
-      <!-- HAIR -->
-
-      <section class="creation-section">
-
-        <div class="creation-section-title">
-          <span class="section-number">03</span>
-
-          <div>
-            <h2>Rambut</h2>
-            <p>Tentukan model dan warna rambut.</p>
+            <h2>Penampilan</h2>
+            <p>Atur tampilan awal pemain.</p>
           </div>
         </div>
 
         <div class="character-form-grid">
 
           <div class="form-field">
+            <label for="avatar-id">Warna outfit</label>
+            <select id="avatar-id" name="avatar_id" required>
+              <option value="urban_blue">Blue</option>
+              <option value="urban_gold">Gold</option>
+              <option value="urban_green">Green</option>
+              <option value="urban_purple">Purple</option>
+              <option value="urban_red">Red</option>
+              <option value="urban_silver">Silver</option>
+            </select>
+          </div>
 
-            <label for="hair-style">
-              Model rambut
-            </label>
-
-            <select id="hair-style" name="hair_style">
+          <div class="form-field">
+            <label for="hair-style">Model rambut</label>
+            <select id="hair-style" name="hair_style" required>
               <option value="short">Short</option>
               <option value="long">Long</option>
               <option value="curly">Curly</option>
@@ -261,16 +147,11 @@
               <option value="bun">Bun</option>
               <option value="fade">Fade</option>
             </select>
-
           </div>
 
           <div class="form-field">
-
-            <label for="hair-color">
-              Warna rambut
-            </label>
-
-            <select id="hair-color" name="hair_color">
+            <label for="hair-color">Warna rambut</label>
+            <select id="hair-color" name="hair_color" required>
               <option value="black">Hitam</option>
               <option value="brown">Cokelat</option>
               <option value="blonde">Pirang</option>
@@ -278,92 +159,11 @@
               <option value="gray">Abu-abu</option>
               <option value="blue">Biru</option>
             </select>
-
           </div>
-
-        </div>
-
-      </section>
-
-      <!-- SKIN -->
-
-      <section class="creation-section">
-
-        <div class="creation-section-title">
-          <span class="section-number">04</span>
-
-          <div>
-            <h2>Warna kulit</h2>
-            <p>Pilih warna kulit karakter.</p>
-          </div>
-        </div>
-
-        <div class="creation-skin-options">
-
-          <label>
-            <input type="radio" name="skin_tone" value="light" required>
-            <span class="skin-dot skin-light"></span>
-            <small>Light</small>
-          </label>
-
-          <label>
-            <input type="radio" name="skin_tone" value="fair">
-            <span class="skin-dot skin-fair"></span>
-            <small>Fair</small>
-          </label>
-
-          <label>
-            <input type="radio" name="skin_tone" value="medium" checked>
-            <span class="skin-dot skin-medium"></span>
-            <small>Medium</small>
-          </label>
-
-          <label>
-            <input type="radio" name="skin_tone" value="tan">
-            <span class="skin-dot skin-tan"></span>
-            <small>Tan</small>
-          </label>
-
-          <label>
-            <input type="radio" name="skin_tone" value="brown">
-            <span class="skin-dot skin-brown"></span>
-            <small>Brown</small>
-          </label>
-
-          <label>
-            <input type="radio" name="skin_tone" value="dark">
-            <span class="skin-dot skin-dark"></span>
-            <small>Dark</small>
-          </label>
-
-        </div>
-
-      </section>
-
-      <!-- OUTFIT & ACCESSORY -->
-
-      <section class="creation-section">
-
-        <div class="creation-section-title">
-          <span class="section-number">05</span>
-
-          <div>
-            <h2>Pakaian dan aksesori</h2>
-            <p>Tentukan gaya penampilan karakter.</p>
-          </div>
-        </div>
-
-        <div class="character-form-grid">
 
           <div class="form-field">
-            <label for="clothing-style">
-              Gaya pakaian
-            </label>
-
-            <select
-              id="clothing-style"
-              name="clothing_style"
-            >
+            <label for="clothing-style">Gaya pakaian</label>
+            <select id="clothing-style" name="clothing_style" required>
               <option value="casual">Casual</option>
               <option value="formal">Formal</option>
               <option value="streetwear">Streetwear</option>
@@ -374,14 +174,8 @@
           </div>
 
           <div class="form-field">
-            <label for="accessory">
-              Aksesori
-            </label>
-
-            <select
-              id="accessory"
-              name="accessory_id"
-            >
+            <label for="accessory-id">Aksesori</label>
+            <select id="accessory-id" name="accessory_id" required>
               <option value="none">Tidak ada</option>
               <option value="glasses">Kacamata</option>
               <option value="cap">Topi</option>
@@ -393,87 +187,76 @@
 
         </div>
 
-      </section>
+        <div class="form-field">
+          <label>Warna kulit</label>
 
-      <!-- LOCATION -->
+          <div class="skin-tone-options">
 
-      <section class="creation-section">
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="light">
+              <span class="skin-swatch skin-light"></span>
+              <small>Light</small>
+            </label>
 
-        <div class="creation-section-title">
-          <span class="section-number">06</span>
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="fair">
+              <span class="skin-swatch skin-fair"></span>
+              <small>Fair</small>
+            </label>
 
-          <div>
-            <h2>Asal dan tempat tinggal</h2>
-            <p>Informasi lokasi karakter.</p>
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="medium" checked>
+              <span class="skin-swatch skin-medium"></span>
+              <small>Medium</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="tan">
+              <span class="skin-swatch skin-tan"></span>
+              <small>Tan</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="brown">
+              <span class="skin-swatch skin-brown"></span>
+              <small>Brown</small>
+            </label>
+
+            <label class="skin-choice">
+              <input type="radio" name="skin_tone" value="dark">
+              <span class="skin-swatch skin-dark"></span>
+              <small>Dark</small>
+            </label>
+
           </div>
         </div>
-
-        <div class="form-field">
-          <label for="birth-place">Tempat lahir</label>
-
-          <input
-            id="birth-place"
-            name="birth_place"
-            type="text"
-            placeholder="Contoh: Jakarta, Indonesia"
-            minlength="2"
-            maxlength="100"
-            required
-          >
-        </div>
-
-        <div class="form-field">
-          <label for="character-city">
-            Kota tempat tinggal
-          </label>
-
-          <input
-            id="character-city"
-            name="city"
-            type="text"
-            placeholder="Contoh: Jakarta"
-            minlength="2"
-            maxlength="100"
-            required
-          >
-        </div>
-
       </section>
 
-      <!-- BIOGRAPHY -->
-
       <section class="creation-section">
-
         <div class="creation-section-title">
-          <span class="section-number">07</span>
-
+          <span class="section-number">03</span>
           <div>
             <h2>Biografi</h2>
-            <p>Perkenalkan karakter secara singkat.</p>
+            <p>Tambahkan deskripsi singkat tentang pemain.</p>
           </div>
         </div>
 
         <div class="form-field">
-
-          <label for="biography">
-            Biografi karakter
-          </label>
+          <label for="biography">Biografi</label>
 
           <textarea
             id="biography"
             name="biography"
             rows="4"
             maxlength="250"
-            placeholder="Ceritakan latar belakang karaktermu..."
+            placeholder="Ceritakan sedikit tentang dirimu..."
           ></textarea>
 
           <small class="field-hint">
             Maksimal 250 karakter.
             <span id="biography-count">0 / 250</span>
           </small>
-
         </div>
-
       </section>
 
       <div
@@ -484,31 +267,22 @@
         hidden
       ></div>
 
-      <div class="creation-actions">
-
-        <button
-          class="button button-primary create-character-button"
-          id="create-character-button"
-          type="submit"
-        >
-          Buat karakter →
-        </button>
-
-        <p>
-          Setiap akun hanya dapat membuat satu karakter.
-          Kustomisasi karakter bisa diperbarui setelah pembuatan.
-        </p>
-
-      </div>
+      <button
+        id="create-character-button"
+        class="button button-primary button-large"
+        type="submit"
+      >
+        Buat karakter →
+      </button>
 
     </form>
 
-  </main>
+    <footer class="game-footer">
+      <span>LIFE SIMULATOR MMO</span>
+      <span>VERSION 0.0.1</span>
+    </footer>
 
-  <footer class="auth-footer">
-    <span>LIFE SIMULATOR MMO</span>
-    <span>VERSION 0.0.1</span>
-  </footer>
+  </main>
 
 </div>
 
