@@ -11,7 +11,10 @@ export const ROUTES = {
   register: "/register/",
   characterCreation: "/character-creation/",
   dashboard: "/dashboard/",
-  character: "/character/"
+  character: "/character/",
+  profile: "/character/",
+  education: "/education/",
+  settings: "/settings/"
 };
 
 export const SUPABASE_URL =
