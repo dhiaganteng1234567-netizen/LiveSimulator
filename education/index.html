@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+
+  <title>Education | LIFE SIMULATOR MMO</title>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/dashboard.css">
+  <link rel="stylesheet" href="/src/account-ui.css">
+  <link rel="stylesheet" href="/src/education.css">
+
+  <script type="module" src="/src/education.js"></script>
+</head>
+
+<body data-page="education">
+
+<div class="game-layout">
+
+  <aside class="game-sidebar">
+
+    <a class="game-logo" href="/dashboard/">
+      <img src="/logo.svg" alt="">
+      <span>
+        <strong>LIFE SIMULATOR</strong>
+        <small>ONLINE WORLD</small>
+      </span>
+    </a>
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <nav class="game-nav">
+
+      <a class="game-nav-item" href="/dashboard/">
+        <span class="nav-symbol">⌂</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a class="game-nav-item" href="/character/">
+        <span class="nav-symbol">◎</span>
+        <span>Profil</span>
+      </a>
+
+      <a class="game-nav-item active" href="/education/">
+        <span class="nav-symbol">▤</span>
+        <span>Education</span>
+      </a>
+
+      <div class="sidebar-label secondary-label">LIFE SYSTEMS</div>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">▣</span>
+        <span>Career</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">✦</span>
+        <span>Skills</span>
+        <small>SOON</small>
+      </span>
+
+      <span class="game-nav-item disabled-nav" aria-disabled="true">
+        <span class="nav-symbol">◇</span>
+        <span>Banking</span>
+        <small>SOON</small>
+      </span>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a class="game-nav-item" href="/settings/">
+        <span class="nav-symbol">⚙</span>
+        <span>Pengaturan</span>
+      </a>
+
+      <div class="sidebar-version">
+        <span>GAME VERSION</span>
+        <strong>0.0.1</strong>
+      </div>
+
+      <button class="sidebar-logout" id="logout-button" type="button">
+        <span>↪</span>
+        Logout
+      </button>
+    </div>
+
+  </aside>
+
+  <div class="game-main">
+
+    <header class="game-topbar">
+      <div class="topbar-title">
+        <span class="section-kicker">LIFE DEVELOPMENT</span>
+        <h1>Education</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          class="sound-button"
+          type="button"
+          data-sound-toggle
+          aria-pressed="true"
+        >
+          ♫ Sound ON
+        </button>
+
+        <a class="settings-shortcut" href="/settings/" aria-label="Pengaturan">
+          <span class="settings-shortcut-symbol">⚙</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="game-content education-content">
+
+      <section class="education-hero">
+        <div class="education-hero-copy">
+          <span class="section-kicker">BUILD YOUR FUTURE</span>
+          <h2>Kembangkan pendidikanmu.</h2>
+          <p>
+            Pilih institusi, ikuti program pendidikan,
+            tingkatkan progres belajar, dan dapatkan XP.
+          </p>
+        </div>
+
+        <div class="education-hero-symbol">▤</div>
+      </section>
+
+      <section class="education-player-progress">
+
+        <div class="education-progress-top">
+          <div>
+            <span class="section-kicker">PLAYER PROGRESSION</span>
+            <h3>Level <span id="education-level">1</span></h3>
+          </div>
+
+          <strong id="education-xp">0 XP</strong>
+        </div>
+
+        <div class="education-xp-track">
+          <div
+            id="education-xp-fill"
+            class="education-xp-fill"
+            style="width:0%"
+          ></div>
+        </div>
+
+        <div class="education-progress-bottom">
+          <span id="education-xp-label">0 / 100 XP</span>
+          <span>XP pendidikan diberikan ketika program selesai.</span>
+        </div>
+
+      </section>
+
+      <section class="education-section">
+
+        <div class="education-section-heading">
+          <div>
+            <span class="section-kicker">CURRENT PROGRAM</span>
+            <h2>Pendidikan aktif</h2>
+          </div>
+        </div>
+
+        <div id="active-education" class="active-education-card">
+          <div class="education-empty">
+            Memeriksa program pendidikan...
+          </div>
+        </div>
+
+      </section>
+
+      <section class="education-section">
+
+        <div class="education-section-heading">
+          <div>
+            <span class="section-kicker">PROGRAM CATALOG</span>
+            <h2>Katalog pendidikan</h2>
+            <p>
+              Daftar program yang tersedia untuk pemain.
+            </p>
+          </div>
+
+          <select id="education-filter" class="education-filter">
+            <option value="all">Semua kategori</option>
+            <option value="elementary">Sekolah Dasar</option>
+            <option value="junior_high">SMP</option>
+            <option value="senior_high">SMA</option>
+            <option value="university">Universitas</option>
+            <option value="professional">Profesional</option>
+            <option value="course">Kursus</option>
+            <option value="certification">Sertifikasi</option>
+          </select>
+        </div>
+
+        <div id="education-program-count" class="education-result-count">
+          Memuat program...
+        </div>
+
+        <div id="education-programs" class="education-program-grid">
+          <div class="education-empty">
+            Memuat katalog pendidikan...
+          </div>
+        </div>
+
+      </section>
+
+      <section class="education-section">
+
+        <div class="education-section-heading">
+          <div>
+            <span class="section-kicker">ACADEMIC RECORD</span>
+            <h2>Riwayat pendidikan</h2>
+            <p>Program yang sudah kamu selesaikan.</p>
+          </div>
+        </div>
+
+        <div id="education-history" class="education-history">
+          <div class="education-empty">
+            Memuat riwayat...
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="game-footer">
+        <span>LIFE SIMULATOR MMO</span>
+        <span>VERSION 0.0.1</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <nav class="mobile-game-nav">
+    <a class="mobile-nav-item" href="/dashboard/">
+      <span>⌂</span><small>Home</small>
+    </a>
+    <a class="mobile-nav-item" href="/character/">
+      <span>◎</span><small>Profil</small>
+    </a>
+    <a class="mobile-nav-item active" href="/education/">
+      <span>▤</span><small>Education</small>
+    </a>
+    <a class="mobile-nav-item" href="/settings/">
+      <span>⚙</span><small>Settings</small>
+    </a>
+  </nav>
+
+  <div
+    id="education-message"
+    class="dashboard-toast"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+</div>
+
+</body>
+</html>
