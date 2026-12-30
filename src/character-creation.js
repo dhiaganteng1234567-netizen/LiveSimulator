@@ -72,6 +72,14 @@ function setLoading(loading) {
     : "Buat karakter →";
 }
 
+function removeCityField() {
+  const cityInput = document.querySelector("#character-city");
+
+  if (cityInput) {
+    cityInput.closest(".form-field")?.remove();
+  }
+}
+
 async function getExistingCharacter(userId, token) {
   const path =
     `/rest/v1/characters?select=id,user_id,character_name&user_id=eq.${encodeURIComponent(userId)}&limit=1`;
@@ -179,12 +187,11 @@ async function createCharacter(data) {
         clothing_style: data.clothingStyle,
         accessory_id: data.accessoryId,
 
-        // Internal compatibility value.
-        // The player no longer enters a birthplace.
+        // Legacy database fields are retained internally.
         birth_place: "Tidak dicantumkan",
+        city: "Tidak dicantumkan",
 
         nationality: data.nationality,
-        city: data.city,
         biography: data.biography
       })
     }
@@ -217,6 +224,8 @@ async function createCharacter(data) {
 }
 
 async function initializeCharacterCreation() {
+  removeCityField();
+
   try {
     currentSession = await getCurrentSession();
 
@@ -310,10 +319,6 @@ form.addEventListener("submit", async (event) => {
       values.get("nationality") || ""
     ).trim(),
 
-    city: String(
-      values.get("city") || ""
-    ).trim(),
-
     biography: String(
       values.get("biography") || ""
     ).trim()
@@ -364,11 +369,6 @@ form.addEventListener("submit", async (event) => {
 
   if (!getCountry(data.nationality).code) {
     setMessage("Pilih kewarganegaraan yang tersedia.");
-    return;
-  }
-
-  if (data.city.length < 2 || data.city.length > 100) {
-    setMessage("Kota tempat tinggal tidak valid.");
     return;
   }
 
