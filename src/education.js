@@ -4,14 +4,8 @@ import {
 } from "./auth.js";
 
 import {
-  loadPlayerData,
-  formatNumber
+  loadPlayerData
 } from "./player-data.js";
-
-import {
-  supabaseRequest,
-  parseSupabaseResponse
-} from "./supabase.js";
 
 import {
   initSoundEffects,
@@ -23,95 +17,62 @@ import {
   ROUTES
 } from "./config.js";
 
-const programContainer = document.querySelector(
-  "#education-programs"
-);
+import {
+  gameRPC,
+  gameRows,
+  getMyResources,
+  energyToXP,
+  gameNumber,
+  escapeGameHTML,
+  getEnergyPercentage
+} from "./game-api.js";
 
-const activeContainer = document.querySelector(
-  "#active-education"
-);
-
-const historyContainer = document.querySelector(
-  "#education-history"
-);
-
-const filterSelect = document.querySelector(
-  "#education-filter"
-);
-
-const messageElement = document.querySelector(
-  "#education-message"
-);
-
-const logoutButton = document.querySelector(
-  "#logout-button"
-);
+const programContainer = document.querySelector("#education-programs");
+const activeContainer = document.querySelector("#active-education");
+const historyContainer = document.querySelector("#education-history");
+const energyContainer = document.querySelector("#education-energy");
+const filterSelect = document.querySelector("#education-filter");
+const messageElement = document.querySelector("#education-message");
+const logoutButton = document.querySelector("#logout-button");
 
 let currentSession = null;
 let currentStats = null;
+let resources = null;
 
 let programs = [];
 let institutions = [];
 let enrollments = [];
-let studyLogs = [];
 
+let busy = false;
 let toastTimeout = null;
 
 function navigate(path) {
-  window.location.assign(
-    new URL(path, APP_URL).toString()
-  );
+  window.location.assign(new URL(path, APP_URL).toString());
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    (character) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]
-  );
-}
-
-function showMessage(message) {
+function showMessage(message, type = "success") {
   messageElement.textContent = message;
   messageElement.hidden = false;
+
+  messageElement.classList.toggle(
+    "game-toast-success",
+    type === "success"
+  );
+
+  messageElement.classList.toggle(
+    "game-toast-error",
+    type === "error"
+  );
 
   clearTimeout(toastTimeout);
 
   toastTimeout = setTimeout(() => {
     messageElement.hidden = true;
-  }, 3500);
+  }, 4000);
 }
 
 function levelRequirement(level) {
   return 100 + ((Math.max(1, level) - 1) * 50);
-}
-
-async function requestJSON(path, options = {}) {
-  const response = await supabaseRequest(path, options);
-
-  const data = await parseSupabaseResponse(response);
-
-  if (!response.ok) {
-    const error = new Error(
-      data?.message ||
-      data?.details ||
-      data?.hint ||
-      data?.error ||
-      `Permintaan gagal (HTTP ${response.status}).`
-    );
-
-    error.code = data?.code || null;
-    error.status = response.status;
-
-    throw error;
-  }
-
-  return data;
 }
 
 function educationLevelName(level) {
@@ -128,32 +89,8 @@ function educationLevelName(level) {
   return labels[level] || "Pendidikan";
 }
 
-function getInstitution(institutionId) {
-  return institutions.find(
-    (institution) => institution.id === institutionId
-  ) || null;
-}
-
-function completedEducationLevels() {
-  const completedIds = new Set(
-    enrollments
-      .filter((item) => item.status === "completed")
-      .map((item) => item.program_id)
-  );
-
-  return new Set(
-    programs
-      .filter((program) => completedIds.has(program.id))
-      .map((program) => program.education_level)
-  );
-}
-
-function hasCompletedProgram(programId) {
-  return enrollments.some(
-    (item) =>
-      item.program_id === programId &&
-      item.status === "completed"
-  );
+function getInstitution(id) {
+  return institutions.find((item) => item.id === id) || null;
 }
 
 function getActiveEnrollment() {
@@ -162,35 +99,83 @@ function getActiveEnrollment() {
   ) || null;
 }
 
-function renderPlayerProgress() {
-  const level = Math.max(
-    1,
-    Number(currentStats?.level || 1)
+function getProgramForEnrollment(enrollment) {
+  return programs.find(
+    (program) => program.id === enrollment.program_id
+  ) || null;
+}
+
+function getProgramHistory(programId) {
+  return enrollments.filter(
+    (item) => item.program_id === programId
   );
+}
 
-  const xp = Math.max(
-    0,
-    Number(currentStats?.xp || 0)
-  );
+function hasCompletedLevel(level) {
+  return enrollments.some((enrollment) => {
+    if (enrollment.status !== "completed") return false;
 
-  const required = levelRequirement(level);
+    const program = getProgramForEnrollment(enrollment);
 
-  const percentage = Math.min(
-    100,
-    (xp / required) * 100
-  );
+    return program?.education_level === level;
+  });
+}
 
-  document.querySelector("#education-level").textContent =
-    formatNumber(level);
+function renderEnergy() {
+  if (!resources) return;
 
-  document.querySelector("#education-xp").textContent =
-    `${formatNumber(xp)} XP`;
+  const percentage = getEnergyPercentage(resources);
+  const potentialXP = energyToXP(resources.energy);
 
-  document.querySelector("#education-xp-fill").style.width =
-    `${percentage}%`;
+  const isEmpty = resources.energy < 1;
 
-  document.querySelector("#education-xp-label").textContent =
-    `${formatNumber(xp)} / ${formatNumber(required)} XP`;
+  energyContainer.innerHTML = `
+    <div class="energy-panel-top">
+      <div class="energy-title">
+        <span class="energy-icon">ϟ</span>
+        <div>
+          <strong>Energi belajar</strong>
+          <small>Pemulihan otomatis 1 energi per menit</small>
+        </div>
+      </div>
+
+      <div class="energy-value">
+        ${gameNumber(resources.energy)}
+        <span>/ ${gameNumber(resources.max_energy)}</span>
+      </div>
+    </div>
+
+    <div class="energy-track">
+      <div
+        class="energy-fill ${percentage <= 20 ? "energy-low" : ""}"
+        style="width:${percentage}%"
+      ></div>
+    </div>
+
+    <div class="energy-panel-bottom">
+      <span><strong>${Math.floor(percentage)}%</strong> energi tersedia</span>
+      <span>+5 kapasitas setiap naik level</span>
+    </div>
+
+    <div class="energy-xp-preview">
+      Jika belajar sekarang:
+      <strong>+${gameNumber(potentialXP)} XP</strong>
+    </div>
+
+    <button
+      id="study-button"
+      class="energy-action-button"
+      type="button"
+      ${isEmpty || busy ? "disabled" : ""}
+    >
+      ${busy ? "Memproses..." : "▤  Belajar sekarang"}
+    </button>
+
+    <p class="energy-note">
+      Satu kali belajar akan menggunakan seluruh energi yang tersedia.
+      XP dihitung dari energi yang benar-benar dipakai.
+    </p>
+  `;
 }
 
 function renderActiveEducation() {
@@ -198,21 +183,26 @@ function renderActiveEducation() {
 
   if (!active) {
     activeContainer.innerHTML = `
-      <div class="education-empty">
-        <div class="education-empty-icon">▤</div>
-        <strong>Belum ada pendidikan aktif</strong>
-        <p>
-          Pilih program dari katalog untuk memulai pendidikan.
-        </p>
+      <div class="education-independent">
+        <div class="education-independent-icon">✦</div>
+
+        <div>
+          <span class="section-kicker">INDEPENDENT LEARNING</span>
+          <h3>Belajar Mandiri</h3>
+          <p>
+            Kamu tidak sedang mengikuti program pendidikan.
+            Kamu tetap dapat belajar dan mendapatkan XP tanpa batas program.
+          </p>
+        </div>
+
+        <span class="independent-status">TERSEDIA</span>
       </div>
     `;
 
     return;
   }
 
-  const program = programs.find(
-    (item) => item.id === active.program_id
-  );
+  const program = getProgramForEnrollment(active);
 
   if (!program) {
     activeContainer.innerHTML = `
@@ -226,62 +216,45 @@ function renderActiveEducation() {
 
   const institution = getInstitution(program.institution_id);
 
-  const progress = Math.min(
-    100,
-    (
-      Number(active.study_points || 0) /
-      Number(program.required_study_points || 1)
-    ) * 100
+  const required = Math.max(
+    1,
+    Number(program.required_study_points || 1)
   );
 
-  const progressText =
-    `${formatNumber(active.study_points)} / ${formatNumber(program.required_study_points)} poin`;
+  const points = Number(active.study_points || 0);
 
-  const actions = [
-    {
-      type: "reading",
-      label: "Baca materi",
-      reward: "+15 poin",
-      icon: "▤"
-    },
-    {
-      type: "practice",
-      label: "Latihan",
-      reward: "+25 poin",
-      icon: "✦"
-    },
-    {
-      type: "assignment",
-      label: "Kerjakan tugas",
-      reward: "+35 poin",
-      icon: "✓"
-    }
-  ];
+  const progress = Math.min(
+    100,
+    (points / required) * 100
+  );
+
+  const remaining = Math.max(0, required - points);
 
   activeContainer.innerHTML = `
-    <div class="active-program">
+    <article class="active-program game-card-enter">
 
       <div class="active-program-header">
         <span class="education-level-tag">
-          ${escapeHTML(educationLevelName(program.education_level))}
+          ${escapeGameHTML(educationLevelName(program.education_level))}
         </span>
+
         <span class="education-status-tag">SEDANG BERJALAN</span>
       </div>
 
-      <h3>${escapeHTML(program.title)}</h3>
+      <h3>${escapeGameHTML(program.title)}</h3>
 
       <p class="active-program-institution">
-        ${escapeHTML(institution?.name || "Institusi pendidikan")}
-        · ${escapeHTML(institution?.city || "")}
+        ${escapeGameHTML(institution?.name || "Institusi pendidikan")}
+        · ${escapeGameHTML(institution?.city || "")}
       </p>
 
       <p class="active-program-description">
-        ${escapeHTML(program.description)}
+        ${escapeGameHTML(program.description)}
       </p>
 
       <div class="program-progress-info">
-        <strong>Progres belajar</strong>
-        <span>${progressText}</span>
+        <strong>Progres program</strong>
+        <span>${gameNumber(points)} / ${gameNumber(required)}</span>
       </div>
 
       <div class="program-progress-track">
@@ -293,35 +266,16 @@ function renderActiveEducation() {
 
       <div class="program-progress-footer">
         <span>${Math.floor(progress)}% selesai</span>
-        <span>${formatNumber(program.xp_reward)} XP saat lulus</span>
+        <span>${gameNumber(remaining)} poin tersisa</span>
       </div>
 
-      <div class="study-action-heading">
-        <strong>Aktivitas belajar</strong>
-        <small>Pilih aktivitas untuk menambah progres.</small>
+      <div class="program-study-tip">
+        <span>ϟ</span>
+        Belajar menghabiskan seluruh energi. Energi yang digunakan
+        juga menentukan XP yang kamu terima.
       </div>
 
-      <div class="study-action-grid">
-        ${actions.map((action) => `
-          <button
-            class="study-action-button"
-            type="button"
-            data-action="study"
-            data-id="${escapeHTML(active.id)}"
-            data-type="${action.type}"
-          >
-            <span class="study-action-icon">${action.icon}</span>
-            <strong>${action.label}</strong>
-            <small>${action.reward}</small>
-          </button>
-        `).join("")}
-      </div>
-
-      <p class="study-action-note">
-        Program akan selesai secara otomatis ketika semua poin belajar terpenuhi.
-      </p>
-
-    </div>
+    </article>
   `;
 }
 
@@ -329,58 +283,46 @@ function getProgramAvailability(program) {
   const level = Number(currentStats?.level || 1);
   const active = getActiveEnrollment();
 
-  if (hasCompletedProgram(program.id)) {
-    return {
-      enabled: false,
-      label: "Sudah lulus",
-      status: "completed"
-    };
-  }
-
   if (active) {
     return {
       enabled: false,
-      label: "Selesaikan program aktif",
-      status: "blocked"
+      label: "Selesaikan program aktif dahulu"
     };
   }
 
-  if (level < program.min_level) {
+  if (level < Number(program.min_level || 1)) {
     return {
       enabled: false,
-      label: `Membutuhkan Level ${program.min_level}`,
-      status: "locked"
+      label: `Membutuhkan Level ${program.min_level}`
     };
   }
-
-  const completedLevels = completedEducationLevels();
 
   if (
     program.required_previous_level &&
-    !completedLevels.has(program.required_previous_level)
+    !hasCompletedLevel(program.required_previous_level)
   ) {
     return {
       enabled: false,
-      label: `Syarat ${educationLevelName(program.required_previous_level)} belum terpenuhi`,
-      status: "locked"
+      label: `Syarat ${educationLevelName(program.required_previous_level)} belum terpenuhi`
     };
   }
 
+  const completed = getProgramHistory(program.id).some(
+    (item) => item.status === "completed"
+  );
+
   return {
     enabled: true,
-    label: "Daftar program →",
-    status: "available"
+    label: completed ? "Ambil program kembali →" : "Daftar program →"
   };
 }
 
 function renderPrograms() {
-  const selectedCategory = filterSelect.value;
+  const category = filterSelect.value;
 
   const filtered = programs.filter((program) => {
-    return (
-      selectedCategory === "all" ||
-      program.education_level === selectedCategory
-    );
+    return category === "all" ||
+      program.education_level === category;
   });
 
   document.querySelector("#education-program-count").textContent =
@@ -389,7 +331,7 @@ function renderPrograms() {
   if (!filtered.length) {
     programContainer.innerHTML = `
       <div class="education-empty">
-        Tidak ada program dalam kategori ini.
+        Tidak ada program pada kategori ini.
       </div>
     `;
 
@@ -398,58 +340,69 @@ function renderPrograms() {
 
   programContainer.innerHTML = filtered.map((program) => {
     const institution = getInstitution(program.institution_id);
+
     const availability = getProgramAvailability(program);
 
+    const completedCount = getProgramHistory(program.id).filter(
+      (item) => item.status === "completed"
+    ).length;
+
     return `
-      <article class="education-program-card">
+      <article class="education-program-card game-card-enter">
 
         <div class="program-card-top">
           <span class="education-level-tag">
-            ${escapeHTML(educationLevelName(program.education_level))}
+            ${escapeGameHTML(educationLevelName(program.education_level))}
           </span>
 
-          <span class="program-xp-reward">
-            +${formatNumber(program.xp_reward)} XP
+          <span class="program-repeat-tag">
+            ${completedCount > 0
+              ? `Lulus ${completedCount}×`
+              : "PROGRAM"}
           </span>
         </div>
 
-        <h3>${escapeHTML(program.title)}</h3>
+        <h3>${escapeGameHTML(program.title)}</h3>
 
         <p class="program-major">
-          ${escapeHTML(program.major)}
+          ${escapeGameHTML(program.major)}
         </p>
 
         <p class="program-description">
-          ${escapeHTML(program.description)}
+          ${escapeGameHTML(program.description)}
         </p>
 
         <div class="program-card-details">
+
           <div>
             <span>Institusi</span>
-            <strong>${escapeHTML(institution?.name || "-")}</strong>
+            <strong>${escapeGameHTML(institution?.name || "-")}</strong>
           </div>
 
           <div>
             <span>Minimal level</span>
-            <strong>Level ${formatNumber(program.min_level)}</strong>
+            <strong>Level ${gameNumber(program.min_level)}</strong>
           </div>
 
           <div>
-            <span>Poin belajar</span>
-            <strong>${formatNumber(program.required_study_points)}</strong>
+            <span>Poin kelulusan</span>
+            <strong>${gameNumber(program.required_study_points)}</strong>
           </div>
+
         </div>
 
         <button
           class="button ${
-            availability.enabled ? "button-primary" : "button-outline"
+            availability.enabled
+              ? "button-primary"
+              : "button-outline"
           } program-enroll-button"
           type="button"
           data-action="enroll"
-          data-id="${escapeHTML(program.id)}"
+          data-id="${escapeGameHTML(program.id)}"
           ${availability.enabled ? "" : "disabled"}
         >
-          ${escapeHTML(availability.label)}
+          ${escapeGameHTML(availability.label)}
         </button>
 
       </article>
@@ -468,8 +421,8 @@ function renderHistory() {
   if (!completed.length) {
     historyContainer.innerHTML = `
       <div class="education-empty">
-        <strong>Belum ada riwayat pendidikan.</strong>
-        <p>Program yang telah kamu selesaikan akan muncul di sini.</p>
+        <strong>Belum ada kelulusan.</strong>
+        <p>Program yang selesai akan tersimpan di sini.</p>
       </div>
     `;
 
@@ -477,25 +430,25 @@ function renderHistory() {
   }
 
   historyContainer.innerHTML = completed.map((item) => {
-    const program = programs.find(
-      (entry) => entry.id === item.program_id
-    );
+    const program = getProgramForEnrollment(item);
 
     return `
       <article class="education-history-item">
+
         <div class="history-status-icon">✓</div>
 
         <div class="history-information">
-          <strong>${escapeHTML(program?.title || "Program pendidikan")}</strong>
-          <small>${escapeHTML(program?.major || "")}</small>
+          <strong>${escapeGameHTML(program?.title || "Program pendidikan")}</strong>
+          <small>${escapeGameHTML(program?.major || "")}</small>
         </div>
 
         <div class="history-grade">
-          <strong>${escapeHTML(item.grade_letter || "-")}</strong>
+          <strong>${escapeGameHTML(item.grade_letter || "-")}</strong>
           <small>${Number(item.final_grade || 0).toFixed(2)}</small>
         </div>
 
         <span class="history-completed-label">LULUS</span>
+
       </article>
     `;
   }).join("");
@@ -506,211 +459,179 @@ async function loadEducationData() {
 
   const [
     playerData,
+    resourceData,
     programData,
     institutionData,
-    enrollmentData,
-    studyLogData
+    enrollmentData
   ] = await Promise.all([
     loadPlayerData(currentSession),
 
-    requestJSON(
-      "/rest/v1/education_programs?select=id,code,institution_id,title,education_level,major,description,min_level,required_previous_level,required_study_points,xp_reward&is_active=eq.true&order=education_level.asc",
-      {
-        method: "GET",
-        accessToken: currentSession.access_token
-      }
+    getMyResources(currentSession),
+
+    gameRows(
+      currentSession,
+      "/rest/v1/education_programs?select=id,code,institution_id,title,education_level,major,description,min_level,required_previous_level,required_study_points&is_active=eq.true&order=education_level.asc"
     ),
 
-    requestJSON(
-      "/rest/v1/education_institutions?select=id,code,name,institution_type,country_code,city,description&is_active=eq.true",
-      {
-        method: "GET",
-        accessToken: currentSession.access_token
-      }
+    gameRows(
+      currentSession,
+      "/rest/v1/education_institutions?select=id,code,name,institution_type,country_code,city,description&is_active=eq.true"
     ),
 
-    requestJSON(
-      `/rest/v1/player_education?select=id,user_id,program_id,status,study_points,study_actions,academic_score_sum,final_grade,grade_letter,enrolled_at,completed_at&user_id=eq.${userId}&order=enrolled_at.desc`,
-      {
-        method: "GET",
-        accessToken: currentSession.access_token
-      }
-    ),
-
-    requestJSON(
-      `/rest/v1/education_study_log?select=id,player_education_id,action_type,progress_gained,score_awarded,created_at&user_id=eq.${userId}&order=created_at.desc&limit=10`,
-      {
-        method: "GET",
-        accessToken: currentSession.access_token
-      }
+    gameRows(
+      currentSession,
+      `/rest/v1/player_education?select=id,user_id,program_id,status,study_points,study_actions,academic_score_sum,final_grade,grade_letter,enrolled_at,completed_at&user_id=eq.${userId}&order=enrolled_at.desc`
     )
   ]);
 
   currentStats = playerData.stats;
-  programs = Array.isArray(programData) ? programData : [];
-  institutions = Array.isArray(institutionData) ? institutionData : [];
-  enrollments = Array.isArray(enrollmentData) ? enrollmentData : [];
-  studyLogs = Array.isArray(studyLogData) ? studyLogData : [];
+  resources = resourceData;
 
-  renderPlayerProgress();
+  programs = programData;
+  institutions = institutionData;
+  enrollments = enrollmentData;
+
+  renderEnergy();
   renderActiveEducation();
   renderPrograms();
   renderHistory();
 }
 
 async function enrollProgram(programId) {
-  const result = await requestJSON(
-    "/rest/v1/rpc/enroll_education",
+  return gameRPC(
+    currentSession,
+    "enroll_education",
     {
-      method: "POST",
-      accessToken: currentSession.access_token,
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify({
-        p_program_id: programId
-      })
+      p_program_id: programId
     }
   );
-
-  return result;
 }
 
-async function performStudy(educationId, actionType) {
-  const result = await requestJSON(
-    "/rest/v1/rpc/study_education",
-    {
-      method: "POST",
-      accessToken: currentSession.access_token,
+async function studyNow() {
+  if (busy) return;
 
-      headers: {
-        "Content-Type": "application/json"
-      },
+  if (!resources || resources.energy < 1) {
+    showMessage("Energi belum tersedia.", "error");
+    return;
+  }
 
-      body: JSON.stringify({
-        p_player_education_id: educationId,
-        p_action_type: actionType
-      })
-    }
+  const confirmation = window.confirm(
+    `Belajar akan menggunakan seluruh ${resources.energy} energi dan menghasilkan sekitar ${energyToXP(resources.energy)} XP. Lanjutkan?`
   );
 
-  return result;
+  if (!confirmation) return;
+
+  busy = true;
+  renderEnergy();
+
+  const button = document.querySelector("#study-button");
+
+  if (button) {
+    button.disabled = true;
+    button.classList.add("is-loading");
+  }
+
+  try {
+    const result = await gameRPC(
+      currentSession,
+      "study_education",
+      {}
+    );
+
+    await loadEducationData();
+
+    const energySpent = Number(result.energy_spent || 0);
+    const xpEarned = Number(result.xp_earned || 0);
+
+    let message =
+      `Belajar selesai. ${energySpent} energi digunakan dan ${xpEarned} XP diperoleh.`;
+
+    if (result.program_completed) {
+      message += " Program pendidikan berhasil diselesaikan!";
+    } else if (result.independent_study) {
+      message += " Belajar mandiri berhasil.";
+    }
+
+    showMessage(message, "success");
+    playSound("success");
+
+  } catch (error) {
+    showMessage(
+      friendlyError(error),
+      "error"
+    );
+
+    playSound("error");
+
+  } finally {
+    busy = false;
+    renderEnergy();
+  }
 }
 
 function friendlyError(error) {
   const message = String(error?.message || "");
 
   const errors = {
+    NOT_ENOUGH_ENERGY:
+      "Energi kamu belum cukup untuk belajar.",
+
     EDUCATION_LEVEL_REQUIREMENT:
       "Level pemain belum memenuhi persyaratan program.",
 
     EDUCATION_PREREQUISITE_NOT_MET:
-      "Kamu harus menyelesaikan jenjang pendidikan sebelumnya.",
+      "Selesaikan jenjang pendidikan sebelumnya dahulu.",
 
     EDUCATION_ALREADY_IN_PROGRESS:
-      "Selesaikan program pendidikan yang sedang berjalan terlebih dahulu.",
-
-    PROGRAM_ALREADY_COMPLETED:
-      "Program ini sudah pernah kamu selesaikan.",
+      "Kamu masih memiliki program pendidikan aktif.",
 
     PROGRAM_NOT_FOUND:
       "Program pendidikan tidak ditemukan.",
-
-    EDUCATION_RECORD_NOT_FOUND:
-      "Data pendidikan tidak ditemukan.",
-
-    EDUCATION_NOT_ACTIVE:
-      "Program ini sudah tidak aktif.",
-
-    INVALID_STUDY_ACTION:
-      "Aktivitas belajar tidak valid.",
 
     AUTHENTICATION_REQUIRED:
       "Sesi login tidak valid."
   };
 
   for (const [code, text] of Object.entries(errors)) {
-    if (message.includes(code)) {
-      return text;
-    }
+    if (message.includes(code)) return text;
   }
 
   return message || "Permintaan pendidikan gagal.";
 }
 
 programContainer.addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-action]");
+  const button = event.target.closest(
+    "button[data-action='enroll']"
+  );
 
-  if (!button || button.disabled) return;
+  if (!button || button.disabled || busy) return;
 
-  const action = button.dataset.action;
-  const id = button.dataset.id;
+  const programId = button.dataset.id;
 
   button.disabled = true;
+  button.textContent = "Mendaftarkan...";
 
   try {
-    if (action === "enroll") {
-      await enrollProgram(id);
-
-      showMessage("Pendaftaran pendidikan berhasil.");
-      playSound("success");
-    }
-
-    if (action === "study") {
-      return;
-    }
+    await enrollProgram(programId);
 
     await loadEducationData();
 
+    showMessage("Pendaftaran program berhasil.");
+    playSound("success");
+
   } catch (error) {
-    showMessage(friendlyError(error));
+    showMessage(friendlyError(error), "error");
     playSound("error");
 
     button.disabled = false;
   }
 });
 
-activeContainer.addEventListener("click", async (event) => {
-  const button = event.target.closest(
-    "button[data-action='study']"
-  );
+energyContainer.addEventListener("click", (event) => {
+  const button = event.target.closest("#study-button");
 
-  if (!button || button.disabled) return;
-
-  const educationId = button.dataset.id;
-  const actionType = button.dataset.type;
-
-  button.disabled = true;
-  button.classList.add("is-loading");
-
-  try {
-    await performStudy(
-      educationId,
-      actionType
-    );
-
-    await loadEducationData();
-
-    const active = getActiveEnrollment();
-
-    if (!active) {
-      showMessage(
-        "Selamat! Program pendidikan selesai dan XP sudah diberikan."
-      );
-    } else {
-      showMessage("Aktivitas belajar berhasil dicatat.");
-    }
-
-    playSound("success");
-
-  } catch (error) {
-    showMessage(friendlyError(error));
-    playSound("error");
-
-    button.disabled = false;
-    button.classList.remove("is-loading");
+  if (button && !button.disabled) {
+    studyNow();
   }
 });
 
@@ -740,11 +661,11 @@ async function initializeEducation() {
     await loadEducationData();
 
   } catch (error) {
-    showMessage(friendlyError(error));
+    showMessage(friendlyError(error), "error");
 
     programContainer.innerHTML = `
       <div class="education-empty">
-        Katalog pendidikan gagal dimuat.
+        Pendidikan gagal dimuat.
       </div>
     `;
   }
