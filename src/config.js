@@ -14,6 +14,8 @@ export const ROUTES = {
   character: "/character/",
   profile: "/character/",
   education: "/education/",
+  career: "/career/",
+  skills: "/skills/",
   settings: "/settings/"
 };
 
