@@ -26,6 +26,7 @@ import {
 } from "./countries.js";
 
 const form = document.querySelector("#character-profile-form");
+
 const saveButton = document.querySelector("#save-character-button");
 const messageElement = document.querySelector("#character-save-message");
 const toast = document.querySelector("#character-profile-toast");
@@ -42,6 +43,7 @@ const logoutButton = document.querySelector("#logout-button");
 let currentSession = null;
 let currentProfile = null;
 let currentCharacter = null;
+
 let toastTimeout = null;
 
 function navigate(path) {
@@ -62,9 +64,19 @@ function clearNotice() {
   messageElement.className = "form-notice";
 }
 
-function showToast(message) {
+function showToast(message, type = "success") {
   toast.textContent = message;
   toast.hidden = false;
+
+  toast.classList.toggle(
+    "game-toast-success",
+    type === "success"
+  );
+
+  toast.classList.toggle(
+    "game-toast-error",
+    type === "error"
+  );
 
   clearTimeout(toastTimeout);
 
@@ -82,6 +94,30 @@ function setLoading(loading) {
     : "Simpan perubahan →";
 }
 
+function removeCityField() {
+  const cityInput = document.querySelector("#edit-city");
+
+  if (!cityInput) return;
+
+  const section = cityInput.closest(".customization-section");
+
+  cityInput.closest(".form-field")?.remove();
+
+  if (section) {
+    const title = section.querySelector("h3");
+    const description = section.querySelector("p");
+
+    if (title) {
+      title.textContent = "Kewarganegaraan";
+    }
+
+    if (description) {
+      description.textContent =
+        "Pilih negara kewarganegaraan pemain.";
+    }
+  }
+}
+
 function initials(name) {
   return String(name || "LS")
     .trim()
@@ -93,6 +129,7 @@ function initials(name) {
 
 function updateProfilePhoto(url, name) {
   const image = document.querySelector("#character-profile-photo");
+
   const fallback = document.querySelector(
     "#character-profile-photo-fallback"
   );
@@ -119,11 +156,21 @@ function updateProfilePhoto(url, name) {
 function updateCountry(nationality) {
   const country = getCountry(nationality);
 
-  document.querySelector("#profile-country-flag").textContent =
-    country.flag;
+  const flagElement = document.querySelector(
+    "#profile-country-flag"
+  );
 
-  document.querySelector("#profile-country-name").textContent =
-    country.name;
+  const nameElement = document.querySelector(
+    "#profile-country-name"
+  );
+
+  if (flagElement) {
+    flagElement.textContent = country.flag;
+  }
+
+  if (nameElement) {
+    nameElement.textContent = country.name;
+  }
 }
 
 if (photoButton && photoInput) {
@@ -159,7 +206,8 @@ if (photoButton && photoInput) {
       showToast(
         error instanceof Error
           ? error.message
-          : "Foto profil gagal diperbarui."
+          : "Foto profil gagal diperbarui.",
+        "error"
       );
 
       playSound("error");
@@ -200,7 +248,9 @@ const outfitColors = {
 };
 
 function updateCharacterPreview(character) {
-  const visual = document.querySelector("#profile-character-visual");
+  const visual = document.querySelector(
+    "#profile-character-visual"
+  );
 
   if (!visual) return;
 
@@ -332,11 +382,6 @@ function populateProfile(data) {
     character.nationality
   );
 
-  setInputValue(
-    "edit-city",
-    character.city
-  );
-
   selectRadio(
     "skin_tone",
     character.skin_tone
@@ -357,8 +402,7 @@ function getFormCharacter() {
       values.get("character_name") || ""
     ).trim(),
 
-    // Gender is taken from the saved character.
-    // The profile form has no gender editor.
+    // Gender is preserved from the saved character.
     gender: currentCharacter.gender,
 
     avatar_id: String(
@@ -385,17 +429,12 @@ function getFormCharacter() {
       values.get("accessory_id") || ""
     ),
 
-    // Kept internally for compatibility with the existing database.
-    // Players can no longer edit or see this field.
-    birth_place: currentCharacter.birth_place ||
-      "Tidak dicantumkan",
+    // Legacy database fields retained internally.
+    birth_place: "Tidak dicantumkan",
+    city: "Tidak dicantumkan",
 
     nationality: String(
       values.get("nationality") || ""
-    ).trim(),
-
-    city: String(
-      values.get("city") || ""
     ).trim(),
 
     biography: String(
@@ -484,13 +523,6 @@ function validateCharacter(data) {
 
   if (!getCountry(data.nationality).code) {
     throw new Error("Pilih kewarganegaraan yang tersedia.");
-  }
-
-  if (
-    data.city.length < 2 ||
-    data.city.length > 100
-  ) {
-    throw new Error("Kota tempat tinggal tidak valid.");
   }
 }
 
@@ -610,6 +642,8 @@ if (logoutButton) {
 }
 
 async function initializeCharacterProfile() {
+  removeCityField();
+
   try {
     currentSession = await getCurrentSession();
 
