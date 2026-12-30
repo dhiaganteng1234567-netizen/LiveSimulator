@@ -1,0 +1,245 @@
+.energy-panel {
+  position: relative;
+  overflow: hidden;
+  margin-top: 15px;
+  padding: 19px 21px;
+  border: 1px solid rgba(105,169,255,.24);
+  border-radius: 15px;
+  background:
+    radial-gradient(
+      circle at 95% 0,
+      rgba(105,169,255,.18),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #172e4c, #101d30);
+  animation: energy-enter .45s ease both;
+}
+
+.energy-panel::after {
+  content: "";
+  position: absolute;
+  top: -75px;
+  right: -65px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(255,255,255,.055);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.energy-panel-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.energy-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.energy-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 39px;
+  border: 1px solid rgba(105,169,255,.25);
+  border-radius: 11px;
+  background: rgba(105,169,255,.1);
+  color: #8dc3ff;
+  font-size: 19px;
+}
+
+.energy-title strong {
+  display: block;
+  font-size: 13px;
+}
+
+.energy-title small {
+  display: block;
+  margin-top: 4px;
+  color: #91a8c4;
+  font-size: 9px;
+}
+
+.energy-value {
+  color: #e9f3ff;
+  font-size: 21px;
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-value span {
+  color: #8ca6c3;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.energy-track {
+  position: relative;
+  z-index: 1;
+  height: 11px;
+  margin-top: 17px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 30px;
+  background: #0a1728;
+}
+
+.energy-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #347bd0, #72b8ff);
+  box-shadow: 0 0 16px rgba(105,169,255,.35);
+  transition: width .6s cubic-bezier(.2,.75,.25,1);
+}
+
+.energy-fill.energy-low {
+  background: linear-gradient(90deg, #bd8245, #f0c178);
+}
+
+.energy-panel-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  color: #8fa5bf;
+  font-size: 9px;
+}
+
+.energy-panel-bottom strong {
+  color: #9dcaff;
+}
+
+.energy-xp-preview {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255,255,255,.075);
+  color: #c2d6ed;
+  font-size: 10px;
+}
+
+.energy-xp-preview strong {
+  color: #e7bd73;
+  font-size: 12px;
+}
+
+.energy-empty-warning {
+  color: #efbd79;
+}
+
+.energy-action-button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 10px 15px;
+  border: 1px solid rgba(105,169,255,.35);
+  border-radius: 10px;
+  background: linear-gradient(110deg, #2863aa, #347bd0);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform .2s, filter .2s, opacity .2s;
+}
+
+.energy-action-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.energy-action-button:active:not(:disabled) {
+  transform: scale(.985);
+}
+
+.energy-action-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.energy-action-button.is-loading {
+  pointer-events: none;
+  animation: energy-pulse 1s ease-in-out infinite;
+}
+
+.energy-note {
+  margin-top: 9px;
+  color: #8096b0;
+  font-size: 9px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.game-toast-success {
+  border-color: rgba(98,214,163,.3) !important;
+}
+
+.game-toast-error {
+  border-color: rgba(255,124,137,.3) !important;
+}
+
+.game-card-enter {
+  animation: energy-enter .4s ease both;
+}
+
+.energy-number-pop {
+  animation: energy-pop .45s ease;
+}
+
+@keyframes energy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes energy-pulse {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes energy-pop {
+  0% {
+    transform: scale(.92);
+    opacity: .55;
+  }
+  65% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energy-panel,
+  .game-card-enter,
+  .energy-action-button,
+  .energy-number-pop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
