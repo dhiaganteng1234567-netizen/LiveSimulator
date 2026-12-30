@@ -23,6 +23,13 @@ import {
   getCountry
 } from "./countries.js";
 
+import {
+  getMyResources,
+  energyToXP,
+  gameNumber,
+  getEnergyPercentage
+} from "./game-api.js";
+
 const logoutButton = document.querySelector("#logout-button");
 const photoInput = document.querySelector("#profile-photo-input");
 const photoButton = document.querySelector("#change-photo-button");
@@ -40,11 +47,21 @@ function navigate(path) {
   );
 }
 
-function showToast(message) {
+function showToast(message, type = "success") {
   if (!toast) return;
 
   toast.textContent = message;
   toast.hidden = false;
+
+  toast.classList.toggle(
+    "game-toast-success",
+    type === "success"
+  );
+
+  toast.classList.toggle(
+    "game-toast-error",
+    type === "error"
+  );
 
   clearTimeout(toastTimeout);
 
@@ -110,7 +127,11 @@ function renderProfilePhoto(profile, character) {
     name
   );
 
-  document.querySelector("#photo-player-name").textContent = name;
+  const playerName = document.querySelector("#photo-player-name");
+
+  if (playerName) {
+    playerName.textContent = name;
+  }
 }
 
 const skinColors = {
@@ -164,21 +185,54 @@ function renderCharacter(character) {
   avatar.dataset.clothing = character.clothing_style || "casual";
   avatar.dataset.accessory = character.accessory_id || "none";
 
-  document.querySelector("#visual-character-name").textContent =
-    character.character_name.toUpperCase();
+  const nameElement = document.querySelector("#visual-character-name");
+
+  if (nameElement) {
+    nameElement.textContent =
+      character.character_name.toUpperCase();
+  }
 }
 
 function renderCountry(nationality) {
   const country = getCountry(nationality);
 
-  document.querySelector("#player-nationality").textContent =
-    country.name;
+  const nationalityElement = document.querySelector("#player-nationality");
+  const countryFlag = document.querySelector("#player-country-flag");
+  const headerFlag = document.querySelector("#header-country-flag");
 
-  document.querySelector("#player-country-flag").textContent =
-    country.flag;
+  if (nationalityElement) {
+    nationalityElement.textContent = country.name;
+  }
 
-  document.querySelector("#header-country-flag").textContent =
-    country.flag;
+  if (countryFlag) {
+    countryFlag.textContent = country.flag;
+  }
+
+  if (headerFlag) {
+    headerFlag.textContent = country.flag;
+  }
+
+  // Remove the old city section.
+  const cityElement = document.querySelector("#player-city");
+
+  if (cityElement) {
+    cityElement.closest(".location-content")?.remove();
+  }
+
+  const countryCard = nationalityElement?.closest(".dashboard-card");
+
+  if (countryCard) {
+    const title = countryCard.querySelector(
+      ".dashboard-card-heading h3"
+    );
+
+    const kicker = countryCard.querySelector(
+      ".dashboard-card-heading .section-kicker"
+    );
+
+    if (title) title.textContent = "Kewarganegaraan";
+    if (kicker) kicker.textContent = "PLAYER COUNTRY";
+  }
 }
 
 function renderLevel(stats) {
@@ -193,27 +247,119 @@ function renderLevel(stats) {
     Math.max(0, (xp / requiredXP) * 100)
   );
 
-  document.querySelector("#stat-level").textContent =
-    formatNumber(level);
+  const levelElement = document.querySelector("#stat-level");
+  const xpElement = document.querySelector("#stat-xp");
+  const progressLevel = document.querySelector("#progress-level");
+  const progressXP = document.querySelector("#progress-xp");
+  const progressNext = document.querySelector("#progress-next-xp");
+  const progressFill = document.querySelector("#level-progress-fill");
 
-  document.querySelector("#stat-xp").textContent =
-    formatNumber(xp);
+  if (levelElement) levelElement.textContent = formatNumber(level);
+  if (xpElement) xpElement.textContent = formatNumber(xp);
+  if (progressLevel) progressLevel.textContent = formatNumber(level);
 
-  document.querySelector("#progress-level").textContent =
-    formatNumber(level);
+  if (progressXP) {
+    progressXP.textContent =
+      `${formatNumber(xp)} / ${formatNumber(requiredXP)} XP`;
+  }
 
-  document.querySelector("#progress-xp").textContent =
-    `${formatNumber(xp)} / ${formatNumber(requiredXP)} XP`;
+  if (progressNext) {
+    progressNext.textContent =
+      `${formatNumber(remainingXP)} XP menuju level berikutnya`;
+  }
 
-  document.querySelector("#progress-next-xp").textContent =
-    `${formatNumber(remainingXP)} XP menuju level berikutnya`;
+  if (progressFill) {
+    progressFill.style.width = `${percentage}%`;
+  }
+}
 
-  document.querySelector("#level-progress-fill").style.width =
-    `${percentage}%`;
+function mountEnergyStyles() {
+  if (
+    document.querySelector(
+      'link[href="/src/energy-ui.css"]'
+    )
+  ) {
+    return;
+  }
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "/src/energy-ui.css";
+
+  document.head.appendChild(link);
+}
+
+function mountDashboardEnergy() {
+  if (document.querySelector("#dashboard-energy")) return;
+
+  const progressPanel = document.querySelector(".progress-panel");
+
+  if (!progressPanel) return;
+
+  progressPanel.insertAdjacentHTML(
+    "afterend",
+    `
+      <section id="dashboard-energy" class="energy-panel">
+        <div class="energy-empty-warning">
+          Memuat energi pemain...
+        </div>
+      </section>
+    `
+  );
+}
+
+function renderDashboardEnergy(resources) {
+  const container = document.querySelector("#dashboard-energy");
+
+  if (!container) return;
+
+  const percentage = getEnergyPercentage(resources);
+
+  container.innerHTML = `
+    <div class="energy-panel-top">
+      <div class="energy-title">
+        <span class="energy-icon">ϟ</span>
+        <div>
+          <strong>Energi pemain</strong>
+          <small>Regenerasi 1 energi per menit</small>
+        </div>
+      </div>
+
+      <div class="energy-value">
+        ${gameNumber(resources.energy)}
+        <span>/ ${gameNumber(resources.max_energy)}</span>
+      </div>
+    </div>
+
+    <div class="energy-track">
+      <div
+        class="energy-fill ${percentage <= 20 ? "energy-low" : ""}"
+        style="width:${percentage}%"
+      ></div>
+    </div>
+
+    <div class="energy-panel-bottom">
+      <span><strong>${Math.floor(percentage)}%</strong> tersedia</span>
+      <span>+5 kapasitas setiap naik level</span>
+    </div>
+
+    <div class="energy-xp-preview">
+      Potensi XP dari 100% energi:
+      <strong>${gameNumber(energyToXP(resources.max_energy))} XP</strong>
+    </div>
+
+    <p class="energy-note">
+      Energi digunakan untuk belajar, bekerja, dan melatih skill.
+    </p>
+  `;
 }
 
 function renderDashboard(data) {
-  const { profile, character, stats } = data;
+  const {
+    profile,
+    character,
+    stats
+  } = data;
 
   if (!character) {
     navigate(ROUTES.characterCreation);
@@ -222,35 +368,74 @@ function renderDashboard(data) {
 
   if (!stats) {
     throw new Error(
-      "Statistik pemain belum ditemukan. Jalankan PART 6/7 SQL."
+      "Statistik pemain belum ditemukan. Periksa migration PART 6."
     );
   }
 
   currentProfile = profile;
   currentCharacter = character;
 
-  document.querySelector("#welcome-name").textContent =
-    character.character_name;
+  const welcomeName = document.querySelector("#welcome-name");
+  const headerName = document.querySelector("#header-character-name");
+  const headerUsername = document.querySelector("#header-username");
 
-  document.querySelector("#header-character-name").textContent =
-    character.character_name;
+  if (welcomeName) {
+    welcomeName.textContent = character.character_name;
+  }
 
-  document.querySelector("#header-username").textContent =
-    `@${profile.username}`;
+  if (headerName) {
+    headerName.textContent = character.character_name;
+  }
 
-  document.querySelector("#player-city").textContent =
-    character.city;
+  if (headerUsername) {
+    headerUsername.textContent = `@${profile.username}`;
+  }
 
   renderCountry(character.nationality);
   renderProfilePhoto(profile, character);
   renderCharacter(character);
   renderLevel(stats);
 
-  document.querySelector("#stat-reputation").textContent =
-    formatNumber(stats.reputation || 0);
+  const reputation = document.querySelector("#stat-reputation");
+  const health = document.querySelector("#stat-health");
 
-  document.querySelector("#stat-health").textContent =
-    `${Number(stats.health ?? 100)}/100`;
+  if (reputation) {
+    reputation.textContent = formatNumber(stats.reputation || 0);
+  }
+
+  if (health) {
+    health.textContent = `${Number(stats.health ?? 100)}/100`;
+  }
+}
+
+function activateNewNavigation() {
+  const routes = {
+    "Education": ROUTES.education,
+    "Career": ROUTES.career,
+    "Skills": ROUTES.skills
+  };
+
+  document.querySelectorAll(
+    ".game-nav-item.disabled-nav"
+  ).forEach((item) => {
+    const label = Array.from(
+      item.querySelectorAll("span")
+    ).map((span) => span.textContent.trim()).find(
+      (value) => routes[value]
+    );
+
+    if (!label) return;
+
+    const link = document.createElement("a");
+
+    link.className = "game-nav-item";
+    link.href = routes[label];
+    link.innerHTML = item.innerHTML;
+
+    link.querySelector("small")?.remove();
+
+    item.replaceWith(link);
+  });
 }
 
 if (photoButton && photoInput) {
@@ -286,7 +471,8 @@ if (photoButton && photoInput) {
       showToast(
         error instanceof Error
           ? error.message
-          : "Foto profil gagal diunggah."
+          : "Foto profil gagal diunggah.",
+        "error"
       );
 
       playSound("error");
@@ -321,15 +507,24 @@ async function initializeDashboard() {
       return;
     }
 
-    const data = await loadPlayerData(currentSession);
+    activateNewNavigation();
+    mountEnergyStyles();
+    mountDashboardEnergy();
+
+    const [data, resources] = await Promise.all([
+      loadPlayerData(currentSession),
+      getMyResources(currentSession)
+    ]);
 
     renderDashboard(data);
+    renderDashboardEnergy(resources);
 
   } catch (error) {
     showToast(
       error instanceof Error
         ? error.message
-        : "Dashboard gagal dimuat."
+        : "Dashboard gagal dimuat.",
+      "error"
     );
   }
 }
