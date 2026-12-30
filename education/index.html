@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/src/styles.css">
   <link rel="stylesheet" href="/src/dashboard.css">
   <link rel="stylesheet" href="/src/account-ui.css">
+  <link rel="stylesheet" href="/src/energy-ui.css">
   <link rel="stylesheet" href="/src/education.css">
 
   <script type="module" src="/src/education.js"></script>
@@ -49,29 +50,20 @@
         <span>Education</span>
       </a>
 
-      <div class="sidebar-label secondary-label">LIFE SYSTEMS</div>
-
-      <span class="game-nav-item disabled-nav" aria-disabled="true">
+      <a class="game-nav-item" href="/career/">
         <span class="nav-symbol">▣</span>
         <span>Career</span>
-        <small>SOON</small>
-      </span>
+      </a>
 
-      <span class="game-nav-item disabled-nav" aria-disabled="true">
+      <a class="game-nav-item" href="/skills/">
         <span class="nav-symbol">✦</span>
         <span>Skills</span>
-        <small>SOON</small>
-      </span>
-
-      <span class="game-nav-item disabled-nav" aria-disabled="true">
-        <span class="nav-symbol">◇</span>
-        <span>Banking</span>
-        <small>SOON</small>
-      </span>
+      </a>
 
     </nav>
 
     <div class="sidebar-bottom">
+
       <a class="game-nav-item" href="/settings/">
         <span class="nav-symbol">⚙</span>
         <span>Pengaturan</span>
@@ -86,6 +78,7 @@
         <span>↪</span>
         Logout
       </button>
+
     </div>
 
   </aside>
@@ -116,43 +109,23 @@
 
     <main class="game-content education-content">
 
-      <section class="education-hero">
+      <section class="education-hero game-card-enter">
         <div class="education-hero-copy">
           <span class="section-kicker">BUILD YOUR FUTURE</span>
-          <h2>Kembangkan pendidikanmu.</h2>
+          <h2>Belajar. Berkembang. Raih gelar.</h2>
           <p>
-            Pilih institusi, ikuti program pendidikan,
-            tingkatkan progres belajar, dan dapatkan XP.
+            Gunakan energi untuk belajar, tingkatkan XP,
+            dan selesaikan program pendidikan.
           </p>
         </div>
 
         <div class="education-hero-symbol">▤</div>
       </section>
 
-      <section class="education-player-progress">
-
-        <div class="education-progress-top">
-          <div>
-            <span class="section-kicker">PLAYER PROGRESSION</span>
-            <h3>Level <span id="education-level">1</span></h3>
-          </div>
-
-          <strong id="education-xp">0 XP</strong>
+      <section id="education-energy" class="energy-panel">
+        <div class="energy-empty-warning">
+          Memuat energi pemain...
         </div>
-
-        <div class="education-xp-track">
-          <div
-            id="education-xp-fill"
-            class="education-xp-fill"
-            style="width:0%"
-          ></div>
-        </div>
-
-        <div class="education-progress-bottom">
-          <span id="education-xp-label">0 / 100 XP</span>
-          <span>XP pendidikan diberikan ketika program selesai.</span>
-        </div>
-
       </section>
 
       <section class="education-section">
@@ -179,7 +152,8 @@
             <span class="section-kicker">PROGRAM CATALOG</span>
             <h2>Katalog pendidikan</h2>
             <p>
-              Daftar program yang tersedia untuk pemain.
+              Program bisa diulang setelah lulus.
+              Kamu juga bisa belajar mandiri kapan saja.
             </p>
           </div>
 
@@ -212,8 +186,8 @@
         <div class="education-section-heading">
           <div>
             <span class="section-kicker">ACADEMIC RECORD</span>
-            <h2>Riwayat pendidikan</h2>
-            <p>Program yang sudah kamu selesaikan.</p>
+            <h2>Riwayat kelulusan</h2>
+            <p>Semua program yang pernah kamu selesaikan.</p>
           </div>
         </div>
 
@@ -238,14 +212,17 @@
     <a class="mobile-nav-item" href="/dashboard/">
       <span>⌂</span><small>Home</small>
     </a>
-    <a class="mobile-nav-item" href="/character/">
-      <span>◎</span><small>Profil</small>
-    </a>
-    <a class="mobile-nav-item active" href="/education/">
+
+    <a class="mobile-nav-item" href="/education/">
       <span>▤</span><small>Education</small>
     </a>
-    <a class="mobile-nav-item" href="/settings/">
-      <span>⚙</span><small>Settings</small>
+
+    <a class="mobile-nav-item" href="/career/">
+      <span>▣</span><small>Career</small>
+    </a>
+
+    <a class="mobile-nav-item" href="/skills/">
+      <span>✦</span><small>Skills</small>
     </a>
   </nav>
 
