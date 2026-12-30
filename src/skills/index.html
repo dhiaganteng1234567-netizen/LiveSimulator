@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+
+  <title>Skills | LIFE SIMULATOR MMO</title>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/dashboard.css">
+  <link rel="stylesheet" href="/src/account-ui.css">
+  <link rel="stylesheet" href="/src/energy-ui.css">
+  <link rel="stylesheet" href="/src/skills.css">
+
+  <script type="module" src="/src/skills.js"></script>
+</head>
+
+<body data-page="skills">
+
+<div class="game-layout">
+
+  <aside class="game-sidebar">
+
+    <a class="game-logo" href="/dashboard/">
+      <img src="/logo.svg" alt="">
+      <span>
+        <strong>LIFE SIMULATOR</strong>
+        <small>ONLINE WORLD</small>
+      </span>
+    </a>
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <nav class="game-nav">
+
+      <a class="game-nav-item" href="/dashboard/">
+        <span class="nav-symbol">⌂</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a class="game-nav-item" href="/character/">
+        <span class="nav-symbol">◎</span>
+        <span>Profil</span>
+      </a>
+
+      <a class="game-nav-item" href="/education/">
+        <span class="nav-symbol">▤</span>
+        <span>Education</span>
+      </a>
+
+      <a class="game-nav-item" href="/career/">
+        <span class="nav-symbol">▣</span>
+        <span>Career</span>
+      </a>
+
+      <a class="game-nav-item active" href="/skills/">
+        <span class="nav-symbol">✦</span>
+        <span>Skills</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <a class="game-nav-item" href="/settings/">
+        <span class="nav-symbol">⚙</span>
+        <span>Pengaturan</span>
+      </a>
+
+      <div class="sidebar-version">
+        <span>GAME VERSION</span>
+        <strong>0.0.1</strong>
+      </div>
+
+      <button class="sidebar-logout" id="logout-button" type="button">
+        <span>↪</span>
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+  <div class="game-main">
+
+    <header class="game-topbar">
+      <div class="topbar-title">
+        <span class="section-kicker">CHARACTER DEVELOPMENT</span>
+        <h1>Skills</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          class="sound-button"
+          type="button"
+          data-sound-toggle
+          aria-pressed="true"
+        >
+          ♫ Sound ON
+        </button>
+
+        <a class="settings-shortcut" href="/settings/" aria-label="Pengaturan">
+          <span class="settings-shortcut-symbol">⚙</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="game-content skills-content">
+
+      <section class="skills-hero">
+        <div class="skills-hero-copy">
+          <span class="section-kicker">IMPROVE YOUR ABILITIES</span>
+          <h2>Kembangkan potensi karaktermu.</h2>
+          <p>
+            Latih keterampilan untuk membuka buff pasif
+            dan meningkatkan kemampuan profesional.
+          </p>
+        </div>
+
+        <div class="skills-hero-symbol">✦</div>
+      </section>
+
+      <section id="skills-energy" class="energy-panel">
+        Memuat energi pemain...
+      </section>
+
+      <section class="skills-buff-section">
+
+        <div class="skills-section-heading">
+          <div>
+            <span class="section-kicker">PASSIVE BUFFS</span>
+            <h2>Bonus aktif</h2>
+          </div>
+        </div>
+
+        <div id="skills-buffs" class="skills-buff-grid">
+          <div class="skill-empty">
+            Memuat buff...
+          </div>
+        </div>
+
+      </section>
+
+      <section class="skills-section">
+
+        <div class="skills-section-heading">
+          <div>
+            <span class="section-kicker">SKILL CATALOG</span>
+            <h2>Daftar keterampilan</h2>
+            <p>
+              Latihan menggunakan seluruh energi yang tersedia.
+            </p>
+          </div>
+        </div>
+
+        <div id="skills-summary" class="skills-summary">
+          Memuat statistik keterampilan...
+        </div>
+
+        <div id="skills-grid" class="skills-grid">
+          <div class="skill-empty">
+            Memuat keterampilan...
+          </div>
+        </div>
+
+      </section>
+
+      <section class="skills-section">
+
+        <div class="skills-section-heading">
+          <div>
+            <span class="section-kicker">TRAINING RECORD</span>
+            <h2>Riwayat latihan</h2>
+          </div>
+        </div>
+
+        <div id="skills-history" class="skills-history">
+          <div class="skill-empty">
+            Memuat riwayat...
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="game-footer">
+        <span>LIFE SIMULATOR MMO</span>
+        <span>VERSION 0.0.1</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <nav class="mobile-game-nav">
+    <a class="mobile-nav-item" href="/dashboard/">
+      <span>⌂</span><small>Home</small>
+    </a>
+
+    <a class="mobile-nav-item" href="/education/">
+      <span>▤</span><small>Education</small>
+    </a>
+
+    <a class="mobile-nav-item" href="/career/">
+      <span>▣</span><small>Career</small>
+    </a>
+
+    <a class="mobile-nav-item active" href="/skills/">
+      <span>✦</span><small>Skills</small>
+    </a>
+  </nav>
+
+  <div
+    id="skills-message"
+    class="dashboard-toast"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+</div>
+
+</body>
+</html>
