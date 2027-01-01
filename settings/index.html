@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/src/settings.css">
 
   <script type="module" src="/src/settings.js"></script>
+  <script type="module" src="/src/navigation.js"></script>
 </head>
 
 <body>
@@ -138,6 +139,27 @@
           </div>
         </article>
 
+        <article class="settings-card">
+          <div class="settings-card-icon">文</div>
+          <div class="settings-card-body">
+            <span class="section-kicker">LANGUAGE</span>
+            <h3>Bahasa permainan</h3>
+            <p>Otomatis mengikuti kewarganegaraan atau pilih bahasa secara manual.</p>
+            <label for="language-mode">Mode bahasa</label>
+            <select id="language-mode" class="settings-language-select">
+              <option value="auto">Otomatis berdasarkan negara</option>
+              <option value="manual">Pilih sendiri</option>
+            </select>
+            <label for="language-choice">Bahasa</label>
+            <select id="language-choice" class="settings-language-select">
+              <option value="id">Indonesia</option>
+              <option value="en">English</option>
+              <option value="tr">Türkçe</option>
+            </select>
+            <button id="save-language" class="button button-primary" type="button">Simpan bahasa</button>
+            <small id="language-status">Memuat preferensi bahasa...</small>
+          </div>
+        </article>
         <article class="settings-card">
           <div class="settings-card-icon">◎</div>
           <div class="settings-card-body">
