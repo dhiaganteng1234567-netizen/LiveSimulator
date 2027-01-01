@@ -29,6 +29,7 @@ import {
 } from "./game-api.js";
 
 const energyContainer = document.querySelector("#career-energy");
+const buffContainer = document.querySelector("#career-buffs");
 const activeJobContainer = document.querySelector("#active-job");
 const jobsContainer = document.querySelector("#career-jobs");
 const historyContainer = document.querySelector("#career-history");
@@ -43,6 +44,7 @@ let jobs = [];
 let playerJobs = [];
 let educationHistory = [];
 let workHistory = [];
+let buffs = [];
 
 let busy = false;
 let toastTimeout = null;
@@ -163,6 +165,22 @@ function renderEnergy() {
 function renderWallet() {
   document.querySelector("#career-gold-balance").textContent =
     gameNumber(resources?.gold_coins || 0);
+}
+
+function renderCareerBuff() {
+  if (!buffContainer) return;
+  const buff = buffs.find((item) => item.buff_code === "career_income");
+  const bonus = Number(buff?.bonus_percent || 0);
+  buffContainer.innerHTML = `
+    <div class="career-buff-card">
+      <span class="career-buff-icon">✦</span>
+      <div>
+        <strong>${escapeGameHTML(buff?.buff_name || "Professional Network")}</strong>
+        <p>${escapeGameHTML(buff?.description || "Latih skill profesional untuk meningkatkan pendapatan.")} Bonus diterapkan otomatis saat sesi kerja.</p>
+      </div>
+      <b>+${gameNumber(bonus)}%</b>
+    </div>
+  `;
 }
 
 function renderActiveJob() {
@@ -399,7 +417,8 @@ async function loadCareerData() {
     playerJobData,
     educationData,
     programData,
-    historyData
+    historyData,
+    buffData
   ] = await Promise.all([
     loadPlayerData(currentSession),
 
@@ -428,7 +447,9 @@ async function loadCareerData() {
     gameRows(
       currentSession,
       `/rest/v1/work_history?select=id,job_id,energy_spent,xp_earned,gold_earned,created_at&user_id=eq.${userId}&order=created_at.desc&limit=20`
-    )
+    ),
+
+    gameRPC(currentSession, "get_my_skill_buffs", {})
   ]);
 
   currentStats = playerData.stats;
@@ -436,6 +457,7 @@ async function loadCareerData() {
   jobs = jobData;
   playerJobs = playerJobData;
   workHistory = historyData;
+  buffs = Array.isArray(buffData) ? buffData : [];
 
   educationHistory = educationData.map((entry) => {
     const program = programData.find(
@@ -449,6 +471,7 @@ async function loadCareerData() {
   });
 
   renderWallet();
+  renderCareerBuff();
   renderEnergy();
   renderActiveJob();
   renderJobs();
