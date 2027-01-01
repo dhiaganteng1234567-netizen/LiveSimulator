@@ -16,6 +16,14 @@ export const ROUTES = {
   education: "/education/",
   career: "/career/",
   skills: "/skills/",
+  banking: "/banking/",
+  business: "/business/",
+  properties: "/properties/",
+  vehicles: "/vehicles/",
+  inventory: "/inventory/",
+  social: "/social/",
+  leaderboard: "/leaderboard/",
+  world: "/world/",
   settings: "/settings/"
 };
 
