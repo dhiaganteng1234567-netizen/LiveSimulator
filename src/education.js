@@ -31,6 +31,7 @@ const programContainer = document.querySelector("#education-programs");
 const activeContainer = document.querySelector("#active-education");
 const historyContainer = document.querySelector("#education-history");
 const energyContainer = document.querySelector("#education-energy");
+const buffContainer = document.querySelector("#education-buffs");
 const filterSelect = document.querySelector("#education-filter");
 const messageElement = document.querySelector("#education-message");
 const logoutButton = document.querySelector("#logout-button");
@@ -42,6 +43,7 @@ let resources = null;
 let programs = [];
 let institutions = [];
 let enrollments = [];
+let buffs = [];
 
 let busy = false;
 let toastTimeout = null;
@@ -175,6 +177,22 @@ function renderEnergy() {
       Satu kali belajar akan menggunakan seluruh energi yang tersedia.
       XP dihitung dari energi yang benar-benar dipakai.
     </p>
+  `;
+}
+
+function renderEducationBuff() {
+  if (!buffContainer) return;
+  const buff = buffs.find((item) => item.buff_code === "academic_progress");
+  const bonus = Number(buff?.bonus_percent || 0);
+  buffContainer.innerHTML = `
+    <div class="education-buff-card">
+      <span class="education-buff-icon">▤</span>
+      <div>
+        <strong>${escapeGameHTML(buff?.buff_name || "Academic Focus")}</strong>
+        <p>${escapeGameHTML(buff?.description || "Latih Academic untuk meningkatkan progres belajar.")} Bonus diterapkan otomatis saat belajar.</p>
+      </div>
+      <b>+${gameNumber(bonus)}%</b>
+    </div>
   `;
 }
 
@@ -462,7 +480,8 @@ async function loadEducationData() {
     resourceData,
     programData,
     institutionData,
-    enrollmentData
+    enrollmentData,
+    buffData
   ] = await Promise.all([
     loadPlayerData(currentSession),
 
@@ -481,7 +500,9 @@ async function loadEducationData() {
     gameRows(
       currentSession,
       `/rest/v1/player_education?select=id,user_id,program_id,status,study_points,study_actions,academic_score_sum,final_grade,grade_letter,enrolled_at,completed_at&user_id=eq.${userId}&order=enrolled_at.desc`
-    )
+    ),
+
+    gameRPC(currentSession, "get_my_skill_buffs", {})
   ]);
 
   currentStats = playerData.stats;
@@ -490,7 +511,9 @@ async function loadEducationData() {
   programs = programData;
   institutions = institutionData;
   enrollments = enrollmentData;
+  buffs = Array.isArray(buffData) ? buffData : [];
 
+  renderEducationBuff();
   renderEnergy();
   renderActiveEducation();
   renderPrograms();
