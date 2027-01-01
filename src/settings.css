@@ -162,3 +162,9 @@
     padding: 16px;
   }
 }
+
+.settings-language-select{display:block;width:100%;min-height:40px;margin:7px 0 11px;padding:9px 11px;border:1px solid rgba(143,171,204,.22);border-radius:8px;background:#0c192a;color:#edf5ff;font-size:10px}
+.settings-language-select:disabled{opacity:.5}
+#save-language{min-height:38px;margin-top:5px}
+.settings-card-body label{display:block;margin-top:9px;color:#a9bad0;font-size:9px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.settings-card{animation:none}}
