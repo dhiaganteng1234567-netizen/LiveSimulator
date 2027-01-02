@@ -197,7 +197,7 @@ async function redirectIfLoggedIn() {
     const session = await getCurrentSession();
 
     if (session?.user) {
-      navigate(ROUTES.characterCreation);
+      navigate(ROUTES.dashboard);
       return true;
     }
   } catch {
