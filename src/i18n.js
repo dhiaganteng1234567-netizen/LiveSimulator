@@ -371,6 +371,12 @@ export function applyGameLanguage(language = "id") {
   activeLanguage = ["id", "en", "tr"].includes(language) ? language : "id";
   document.documentElement.lang = activeLanguage;
   document.documentElement.dataset.language = activeLanguage;
+  const titleParts = document.title.split(" | ");
+  if (titleParts.length > 1) {
+    const pageTitle = REVERSE[titleParts[0]] || titleParts[0];
+    const translatedTitle = DICTIONARY[pageTitle]?.[activeLanguage] || pageTitle;
+    document.title = translatedTitle + " | LIFE SIMULATOR MMO";
+  }
   translateNode(document.body, activeLanguage);
   if (observer) observer.disconnect();
   observer = new MutationObserver(records => {
