@@ -259,4 +259,23 @@ async function loadProperties() {
     await runAction(() => gameRPC(session, "buy_property", {p_property_id: property.id}), "Properti berhasil dibeli.");
   }));
 }
-
+async function runAction(action, success) {
+  if(busy)return;
+  busy=true;
+  root.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try { await action(); await (page==="banking"?loadBanking():page==="business"?loadBusiness():loadProperties()); notify(success); playSound("success"); }
+  catch(error){notify(error.message||"Aksi gagal.",true);playSound("error");}
+  finally{busy=false;}
+}
+async function init() {
+  try {
+    session=await getCurrentSession();
+    if(!session?.user){navigate(ROUTES.login);return;}
+    if(page==="banking")await loadBanking();
+    else if(page==="business")await loadBusiness();
+    else await loadProperties();
+  } catch(error){root.innerHTML='<div class="game-page-empty">Halaman gagal dimuat: '+esc(error.message)+'</div>';}
+}
+logoutButton?.addEventListener("click",async()=>{await logout();navigate(ROUTES.home);});
+initSoundEffects();
+init();
