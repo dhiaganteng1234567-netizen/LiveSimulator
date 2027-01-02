@@ -343,6 +343,18 @@ export async function registerAccount({
     throw new Error("Email wajib diisi.");
   }
 
+  const betaResponse = await supabaseRequest("/rest/v1/rpc/validate_closed_beta_code", {
+    method: "POST",
+    body: JSON.stringify({ p_code: String(closedBetaCode || "").trim() })
+  });
+  const betaResult = await parseSupabaseResponse(betaResponse);
+  if (!betaResponse.ok) {
+    throw createAuthError(betaResult, betaResponse.status);
+  }
+  if (betaResult !== true) {
+    throw new Error("CLOSED_BETA_CODE_REQUIRED");
+  }
+
   if (password.length < 8) {
     throw new Error(
       "Kata sandi minimal 8 karakter."
