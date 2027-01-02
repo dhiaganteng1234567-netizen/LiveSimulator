@@ -78,3 +78,9 @@ body.ls-menu-open{overflow:hidden}
 .ls-wallet-display{transition:transform .2s ease,box-shadow .2s ease}
 .ls-wallet-display.ls-wallet-updated{transform:translateY(-1px);box-shadow:0 0 0 2px rgba(215,176,93,.32),0 8px 24px rgba(0,0,0,.2)}
 @media(prefers-reduced-motion:reduce){.ls-wallet-display{transition:none}}
+
+
+/* Navigation safety: keep the three-line menu visible on every game viewport. */
+.game-topbar .ls-menu-button{display:flex!important;visibility:visible;opacity:1;flex:0 0 40px}
+.game-topbar .topbar-title{display:flex;align-items:center;gap:12px}
+@media(max-width:700px){.game-topbar .ls-menu-button{width:36px;height:36px;flex-basis:36px}.game-topbar .topbar-title{flex-wrap:nowrap}}
