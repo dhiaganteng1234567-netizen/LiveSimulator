@@ -115,3 +115,14 @@
 @media(prefers-reduced-motion:reduce){
  .game-page-button,.property-market-card{animation:none;transition:none}
 }
+
+.banking-hero{background:radial-gradient(circle at 85% 8%,rgba(231,189,115,.18),transparent 34%),linear-gradient(130deg,#1b304c,#101b2e)}
+.bank-transaction-list{display:grid;gap:8px;margin-top:12px}
+.bank-transaction-row{min-width:0;display:flex;align-items:center;gap:10px;padding:11px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(5,13,25,.35)}
+.bank-transaction-icon{width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;border-radius:9px;background:rgba(105,169,255,.12);color:#9ccaff;font-size:15px}
+.bank-transaction-main{min-width:0;flex:1}
+.bank-transaction-main strong,.bank-transaction-main small{display:block}
+.bank-transaction-main strong{font-size:10px;overflow-wrap:anywhere}
+.bank-transaction-main small{margin-top:4px;color:#8fa5c1;font-size:8px;line-height:1.5}
+.bank-transaction-row>b{flex:0 0 auto;color:#f0d49b;font-size:9px;text-align:right}
+.game-card-description{margin:0 0 8px!important;color:#91a6c1!important;font-size:10px!important;line-height:1.65!important}
