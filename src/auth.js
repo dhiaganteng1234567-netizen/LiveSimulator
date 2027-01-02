@@ -325,6 +325,7 @@ export async function registerAccount({
   const normalizedEmail = email
     .trim()
     .toLowerCase();
+  const normalizedBetaCode = String(closedBetaCode || "").trim().toUpperCase();
 
   if (!/^[a-z0-9_]{3,20}$/.test(normalizedUsername)) {
     throw new Error("Format username tidak valid.");
@@ -345,7 +346,7 @@ export async function registerAccount({
 
   const betaResponse = await supabaseRequest("/rest/v1/rpc/validate_closed_beta_code", {
     method: "POST",
-    body: JSON.stringify({ p_code: String(closedBetaCode || "").trim() })
+    body: JSON.stringify({ p_code: normalizedBetaCode })
   });
   const betaResult = await parseSupabaseResponse(betaResponse);
   if (!betaResponse.ok) {
@@ -384,7 +385,7 @@ export async function registerAccount({
         data: {
           username: normalizedUsername,
           display_name: normalizedDisplayName,
-          closed_beta_code: String(closedBetaCode || "").trim()
+          closed_beta_code: normalizedBetaCode
         }
       }
     });
