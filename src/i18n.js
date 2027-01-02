@@ -406,7 +406,7 @@ const DICTIONARY = {
   "Belum memiliki akun?": {en:"Don't have an account yet?",tr:"Henüz hesabın yok mu?"},
   "Kembali ke halaman awal": {en:"Back to home",tr:"Ana sayfaya dön"},
   "Masukkan email dan kata sandimu.": {en:"Enter your email and password.",tr:"E-posta ve şifreni gir."},
-  "Akun berhasil dibuat. Mengarahkan ke pembuatan karakter...": {en:"Account created. Opening character creation...",tr:"Hesap oluşturuldu. Karakter oluşturma açılıyor..."},
+  "Akun berhasil dibuat. Mengarahkan ke dashboard...": {en:"Account created. Opening dashboard...",tr:"Hesap oluşturuldu. Kontrol paneli açılıyor..."},
   "Kode Closed Beta salah atau belum dimasukkan. Periksa kembali kode aksesmu.": {en:"The Closed Beta code is missing or invalid. Check your access code.",tr:"Kapalı Beta kodu eksik veya geçersiz. Erişim kodunu kontrol et."},
   "Saldo dompet tidak cukup untuk transaksi ini.": {en:"Your wallet balance is insufficient for this transaction.",tr:"Cüzdan bakiyen bu işlem için yetersiz."},
   "Saldo rekening bank tidak cukup untuk penarikan tersebut.": {en:"Your bank balance is insufficient for this withdrawal.",tr:"Banka bakiyen bu çekim için yetersiz."}
