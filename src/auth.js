@@ -290,6 +290,22 @@ export async function isUsernameAvailable(username) {
 }
 
 /* ========================================================
+   REGISTRATION MODE
+======================================================== */
+
+export async function getRegistrationMode() {
+  const response = await supabaseRequest("/rest/v1/rpc/get_registration_mode", {
+    method: "POST",
+    body: "{}"
+  });
+  const data = await parseSupabaseResponse(response);
+  if (!response.ok) {
+    throw createAuthError(data, response.status);
+  }
+  return Boolean(data);
+}
+
+/* ========================================================
    REGISTER ACCOUNT
 ======================================================== */
 
@@ -297,7 +313,8 @@ export async function registerAccount({
   username,
   displayName,
   email,
-  password
+  password,
+  closedBetaCode = ""
 }) {
   const normalizedUsername = username
     .trim()
@@ -354,7 +371,8 @@ export async function registerAccount({
 
         data: {
           username: normalizedUsername,
-          display_name: normalizedDisplayName
+          display_name: normalizedDisplayName,
+          closed_beta_code: String(closedBetaCode || "").trim()
         }
       }
     });
