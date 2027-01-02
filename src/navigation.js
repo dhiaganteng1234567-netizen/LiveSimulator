@@ -71,11 +71,10 @@ function buildNavigation() {
   if (!topbar) return;
 
   buildWallet(topbar);
-  if (document.querySelector("#ls-menu-button")) return;
-
+  let button = document.querySelector("#ls-menu-button");
   const title = topbar.querySelector(".topbar-title");
-  if (title) {
-    const button = document.createElement("button");
+  if (!button && title) {
+    button = document.createElement("button");
     button.id = "ls-menu-button";
     button.className = "ls-menu-button";
     button.type = "button";
@@ -111,6 +110,8 @@ function buildNavigation() {
 
   document.querySelectorAll("[data-sound-toggle], .sound-button").forEach((item) => item.remove());
 
+  if (document.querySelector("#ls-menu-overlay")) return;
+
   const overlay = document.createElement("div");
   overlay.id = "ls-menu-overlay";
   overlay.className = "ls-menu-overlay";
@@ -131,7 +132,6 @@ function buildNavigation() {
     '</aside>';
   document.body.appendChild(overlay);
 
-  const button = document.querySelector("#ls-menu-button");
   const closeButton = overlay.querySelector(".ls-menu-close");
   const backdrop = overlay.querySelector(".ls-menu-backdrop");
 
