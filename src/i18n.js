@@ -368,7 +368,7 @@ const DICTIONARY = {
   "Memuat keterampilan...": {en:"Loading skills...",tr:"Beceriler yükleniyor..."},
   "TRAINING RECORD": {en:"TRAINING RECORD",tr:"EĞİTİM KAYDI"},
   "Riwayat latihan": {en:"Training history",tr:"Antrenman geçmişi"},
-  "Memuat riwayat": {en:"Loading history",tr:"Geçmiş yükleniyor"}
+  "Memuat riwayat": {en:"Loading history",tr:"Geçmiş yükleniyor"},
 
   "Bahasa tersimpan dan diterapkan ke antarmuka permainan.": {en:"Language saved and applied across the game interface.",tr:"Dil kaydedildi ve oyun arayüzüne uygulandı."},
   "Menyimpan...": {en:"Saving...",tr:"Kaydediliyor..."},
