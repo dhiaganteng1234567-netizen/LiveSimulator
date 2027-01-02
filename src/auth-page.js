@@ -1,7 +1,8 @@
 import {
   getCurrentSession,
   registerAccount,
-  loginWithPassword
+  loginWithPassword,
+  getRegistrationMode
 } from "./auth.js";
 
 import {
@@ -337,6 +338,19 @@ async function initializeRegister() {
   const button = document.querySelector(
     "#register-submit"
   );
+  const betaField = document.querySelector("#closed-beta-field");
+  const betaInput = document.querySelector("#register-beta-code");
+  let closedBeta = true;
+
+  try {
+    closedBeta = await getRegistrationMode();
+    betaField.hidden = !closedBeta;
+    betaInput.required = closedBeta;
+  } catch (error) {
+    setNotice("Status Closed Beta gagal diperiksa. Pendaftaran dihentikan demi keamanan: " + friendlyError(error));
+    button.disabled = true;
+    return;
+  }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -367,6 +381,13 @@ async function initializeRegister() {
     const confirmation = String(
       values.get("confirm_password") || ""
     );
+    const closedBetaCode = String(values.get("closed_beta_code") || "").trim();
+
+    if (closedBeta && !closedBetaCode) {
+      setNotice("Masukkan kode akses Closed Beta.");
+      betaInput.focus();
+      return;
+    }
 
     if (!/^[a-z0-9_]{3,20}$/.test(username)) {
       setNotice(
@@ -410,7 +431,8 @@ async function initializeRegister() {
         username,
         displayName,
         email,
-        password
+        password,
+        closedBetaCode
       });
 
       setNotice(
@@ -418,7 +440,7 @@ async function initializeRegister() {
         "success"
       );
 
-      navigate(ROUTES.characterCreation);
+      navigate(ROUTES.dashboard);
 
     } catch (error) {
       setNotice(
