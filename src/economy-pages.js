@@ -22,9 +22,31 @@ function navigate(path) { location.assign(new URL(path, APP_URL).toString()); }
 function notify(text, error = false) {
   message.textContent = text;
   message.hidden = false;
+  message.setAttribute("role", error ? "alert" : "status");
   message.classList.toggle("error", error);
   clearTimeout(notify.timer);
-  notify.timer = setTimeout(() => { message.hidden = true; }, 4200);
+  notify.timer = setTimeout(() => { message.hidden = true; }, 4800);
+}
+function friendlyError(error) {
+  const code = String(error?.message || "");
+  const messages = {
+    INSUFFICIENT_WALLET_BALANCE: "Saldo dompet tidak cukup untuk transaksi ini.",
+    INSUFFICIENT_BANK_BALANCE: "Saldo rekening bank tidak cukup untuk penarikan tersebut.",
+    INSUFFICIENT_BUSINESS_TREASURY: "Kas perusahaan tidak cukup untuk penarikan tersebut.",
+    PROPERTY_ALREADY_OWNED: "Properti ini sudah ada di portofoliomu.",
+    PROPERTY_LEVEL_REQUIREMENT: "Level pemain belum memenuhi persyaratan properti.",
+    PROPERTY_NOT_FOUND: "Properti tidak tersedia atau sudah dinonaktifkan.",
+    BUSINESS_ALREADY_OWNED: "Kamu sudah memiliki perusahaan.",
+    BUSINESS_LEVEL_REQUIREMENT: "Kamu harus mencapai level 2 untuk mendirikan perusahaan.",
+    BUSINESS_EMPLOYEE_LIMIT: "Perusahaan sudah mencapai batas 8 karyawan.",
+    PLAYER_ALREADY_EMPLOYED: "Pemain tersebut sudah bekerja di perusahaan lain.",
+    PLAYER_NOT_FOUND: "Username pemain tidak ditemukan.",
+    RECIPIENT_NOT_FOUND: "Username penerima tidak ditemukan.",
+    CANNOT_TRANSFER_TO_SELF: "Kamu tidak bisa mengirim Koin Emas ke akun sendiri.",
+    INVALID_AMOUNT: "Jumlah harus bilangan bulat lebih dari 0.",
+    NEED_TEN_ENERGY: "Energi minimal 10 diperlukan untuk menjalankan sesi kerja."
+  };
+  return messages[code] || code || "Aksi gagal. Periksa koneksi lalu coba lagi.";
 }
 function esc(value) { return escapeGameHTML(value); }
 function card(title, body, kicker = "LIFE SYSTEM") {
@@ -130,6 +152,20 @@ async function loadBusiness() {
   ]);
   const business = owned[0] || null;
   const employee = employeeRows[0] || null;
+  const teamRows = business
+    ? await gameRows(session, "/rest/v1/business_employees?select=id,user_id,wage_per_10_energy,hired_at&business_id=eq." + business.id + "&status=eq.active&order=hired_at.asc")
+    : [];
+  const teamIds = teamRows.map(row => row.user_id);
+  const teamProfiles = teamIds.length
+    ? await gameRows(session, "/rest/v1/profiles?select=id,username,display_name&id=in.(" + teamIds.join(",") + ")")
+    : [];
+  const profileById = new Map(teamProfiles.map(profile => [profile.id, profile]));
+  const teamMarkup = teamRows.length
+    ? '<div class="business-team-list">' + teamRows.map(row => {
+        const profile = profileById.get(row.user_id) || {};
+        return '<div class="business-team-row"><div><strong>' + esc(profile.display_name || profile.username || "Pemain") + '</strong><small>@' + esc(profile.username || "unknown") + ' · ' + gameGold(row.wage_per_10_energy) + ' / 10 energi</small></div><button class="game-page-button danger compact" data-end-employee="' + row.id + '">Akhiri kontrak</button></div>';
+      }).join("") + '</div>'
+    : '<div class="game-page-empty compact-empty">Belum ada karyawan aktif. Rekrut pemain untuk memperbesar kapasitas operasional.</div>';
   const categories = {
     restaurant: "Restoran", shop: "Toko", technology: "Teknologi",
     property: "Properti", transportation: "Transportasi",
@@ -154,8 +190,9 @@ async function loadBusiness() {
       '</div>' +
       '<div class="game-page-actions"><button class="game-page-button" id="work-business">Mulai sesi kerja</button></div>' +
       '<form class="game-page-form" id="withdraw-business-form"><label>Tarik keuntungan ke dompet<input name="amount" type="number" min="1" step="1" max="' + Math.max(0, Math.floor(treasury)) + '" placeholder="Jumlah Koin Emas" required></label><small class="game-form-hint">Maksimal tersedia: ' + gameGold(treasury) + '</small><button class="game-page-button secondary">Tarik keuntungan</button></form>' +
-      '<div class="game-page-subheading">Kelola tim</div>' +
-      '<form class="game-page-form" id="hire-form"><label>Username karyawan<input name="username" minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" placeholder="username_pemain" required></label><label>Upah per 10 energi<input name="wage" type="number" min="1" max="100" step="1" value="5" required></label><button class="game-page-button">Rekrut karyawan</button></form>';
+      '<div class="game-page-subheading">Tim perusahaan · ' + gameNumber(teamRows.length) + '/8</div>' +
+      teamMarkup +
+      '<form class="game-page-form" id="hire-form"><label>Username karyawan<input name="username" minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" placeholder="username_pemain" required></label><label>Upah per 10 energi<input name="wage" type="number" min="1" max="30" step="1" value="5" required></label><small class="game-form-hint">Upah 1–30 Koin Emas untuk setiap 10 energi kerja.</small><button class="game-page-button" ' + (teamRows.length >= 8 ? 'disabled' : '') + '>Rekrut karyawan</button></form>';
   }
   root.innerHTML =
     '<section class="game-page-hero business-hero"><span class="section-kicker">ENTREPRENEURSHIP · PART 11</span><h2>Bangun perusahaanmu.</h2><p>Kelola modal, operasional, tim, dan keuntungan. Setiap sesi kerja memakai energi dan diproses melalui database.</p><div class="game-hero-metrics"><div><small>DOMPET</small><strong>' + gameGold(resources.gold_coins) + '</strong></div><div><small>STATUS</small><strong>' + (business ? 'Pemilik usaha' : 'Calon pengusaha') + '</strong></div></div></section>' +
@@ -169,6 +206,7 @@ async function loadBusiness() {
   document.querySelector("#found-form")?.addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    await refreshResources();
     if (Number(resources.gold_coins) < 500) {
       notify("Modal tidak cukup. Kamu membutuhkan 500 Koin Emas.", true);
       return;
@@ -184,6 +222,12 @@ async function loadBusiness() {
     document.querySelector("#work-business")?.addEventListener("click", () =>
       runAction(() => gameRPC(session, "work_my_business", {p_business_id: business.id}), "Sesi kerja perusahaan selesai.")
     );
+    root.querySelectorAll("[data-end-employee]").forEach(button => {
+      button.addEventListener("click", () => runAction(
+        () => gameRPC(session, "end_business_employee", {p_employee_id: button.dataset.endEmployee}),
+        "Kontrak karyawan telah diakhiri."
+      ));
+    });
     document.querySelector("#withdraw-business-form")?.addEventListener("submit", async e => {
       e.preventDefault();
       const amount = Number(new FormData(e.currentTarget).get("amount"));
@@ -201,8 +245,8 @@ async function loadBusiness() {
       e.preventDefault();
       const f = new FormData(e.currentTarget);
       const wage = Number(f.get("wage"));
-      if (!Number.isSafeInteger(wage) || wage < 1 || wage > 100) {
-        notify("Upah harus berupa bilangan bulat antara 1–100.", true);
+      if (!Number.isSafeInteger(wage) || wage < 1 || wage > 30) {
+        notify("Upah harus berupa bilangan bulat antara 1–30.", true);
         return;
       }
       await runAction(() => gameRPC(session, "hire_business_employee", {
@@ -227,7 +271,8 @@ async function loadProperties() {
   const ownedValue = owned.reduce((sum, item) => sum + Number(item.purchase_price || 0), 0);
   const propertyCard = item => {
     const p = byId.get(item.property_id);
-    return '<div class="property-owned-card"><span class="property-owned-icon">⌂</span><div><strong>' + esc(p?.name || "Properti") + '</strong><small>' + esc(p?.property_type || "Aset") + ' · Dibeli ' + new Date(item.acquired_at).toLocaleDateString("id-ID") + '</small></div><b>' + gameGold(item.purchase_price) + '</b></div>';
+    const estimatedSale = Math.floor(Number(item.purchase_price || 0) * 0.9);
+    return '<div class="property-owned-card"><span class="property-owned-icon">⌂</span><div><strong>' + esc(p?.name || "Properti") + '</strong><small>' + esc(p?.property_type || "Aset") + ' · Dibeli ' + new Date(item.acquired_at).toLocaleDateString("id-ID") + '</small><small>Estimasi harga jual 90%: ' + gameGold(estimatedSale) + '</small></div><button class="game-page-button danger compact" data-sell-property="' + item.id + '">Jual</button></div>';
   };
   const catalogMarkup = catalog.length ? catalog.map(p => {
     const ownedAlready = ownIds.has(p.id);
@@ -252,11 +297,22 @@ async function loadProperties() {
   root.querySelectorAll("[data-buy-property]").forEach(button => button.addEventListener("click", async () => {
     const property = catalog.find(item => item.id === button.dataset.buyProperty);
     if (!property) return;
+    await refreshResources();
     if (Number(resources.gold_coins) < Number(property.price)) {
       notify("Saldo tidak cukup. Harga properti " + gameGold(property.price) + ".", true);
       return;
     }
     await runAction(() => gameRPC(session, "buy_property", {p_property_id: property.id}), "Properti berhasil dibeli.");
+  }));
+  root.querySelectorAll("[data-sell-property]").forEach(button => button.addEventListener("click", () => {
+    const item = owned.find(property => property.id === button.dataset.sellProperty);
+    if (!item) return;
+    const estimated = Math.floor(Number(item.purchase_price || 0) * 0.9);
+    if (!window.confirm("Jual properti ini seharga " + gameGold(estimated) + "? Harga jual adalah 90% dari harga pembelian.")) return;
+    runAction(
+      () => gameRPC(session, "sell_property", {p_player_property_id: item.id}),
+      "Properti berhasil dijual. " + gameGold(estimated) + " masuk ke dompet."
+    );
   }));
 }
 async function runAction(action, success) {
@@ -264,7 +320,7 @@ async function runAction(action, success) {
   busy=true;
   root.querySelectorAll("button").forEach(b=>b.disabled=true);
   try { await action(); await (page==="banking"?loadBanking():page==="business"?loadBusiness():loadProperties()); notify(success); playSound("success"); }
-  catch(error){notify(error.message||"Aksi gagal.",true);playSound("error");}
+  catch(error){notify(friendlyError(error),true);playSound("error");}
   finally{busy=false;}
 }
 async function init() {
