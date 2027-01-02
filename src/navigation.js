@@ -86,18 +86,28 @@ function buildNavigation() {
   }
 
   const actions = topbar.querySelector(".topbar-actions");
-  if (actions && !actions.querySelector(".ls-settings-button")) {
-    const settings = document.createElement("a");
+  if (actions) {
+    const existingSettings = actions.querySelector(".ls-settings-button");
+    const settings = existingSettings || document.createElement("a");
     settings.className = "ls-settings-button";
     settings.href = "/settings/";
     settings.setAttribute("aria-label", "Pengaturan");
     settings.title = "Pengaturan";
     settings.textContent = "⚙";
-    actions.appendChild(settings);
+    if (!existingSettings) actions.appendChild(settings);
+
+    document.querySelectorAll('a[href]').forEach((item) => {
+      if (item === settings) return;
+      try {
+        if (new URL(item.href, location.origin).pathname.replace(/\\/+$/, "") === "/settings") {
+          item.remove();
+        }
+      } catch {}
+    });
+    actions.querySelectorAll(".ls-settings-button").forEach((item, index) => {
+      if (index > 0) item.remove();
+    });
   }
-  document.querySelectorAll('a[href="/settings/"]').forEach((item) => {
-    if (!item.classList.contains("ls-settings-button")) item.remove();
-  });
 
   document.querySelectorAll("[data-sound-toggle], .sound-button").forEach((item) => item.remove());
 
@@ -175,11 +185,27 @@ async function initNavigation() {
     if (!session?.user) return;
     await Promise.all([applyLanguage(session), refreshWallet(session)]);
     let walletBusy = false;
+    let walletPending = false;
     const refresh = async () => {
-      if (walletBusy || document.visibilityState === "hidden") return;
+      if (document.visibilityState === "hidden") return;
+      if (walletBusy) {
+        walletPending = true;
+        return;
+      }
       walletBusy = true;
-      try { await refreshWallet(session); } finally { walletBusy = false; }
+      try {
+        do {
+          walletPending = false;
+          await refreshWallet(session);
+        } while (walletPending && document.visibilityState !== "hidden");
+      } finally {
+        walletBusy = false;
+      }
     };
+    const walletChannel = typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel("ls-wallet-updates")
+      : null;
+    walletChannel?.addEventListener("message", refresh);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("ls:wallet-refresh", refresh);
