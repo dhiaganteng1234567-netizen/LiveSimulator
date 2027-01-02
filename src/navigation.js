@@ -99,9 +99,9 @@ function buildNavigation() {
     document.querySelectorAll('a[href]').forEach((item) => {
       if (item === settings) return;
       try {
-        if (new URL(item.href, location.origin).pathname.replace(/\\/+$/, "") === "/settings") {
-          item.remove();
-        }
+        const path = new URL(item.href, location.origin).pathname;
+        const normalizedPath = path.endsWith("/") ? path.slice(0, -1) : path;
+        if (normalizedPath === "/settings") item.remove();
       } catch {}
     });
     actions.querySelectorAll(".ls-settings-button").forEach((item, index) => {
