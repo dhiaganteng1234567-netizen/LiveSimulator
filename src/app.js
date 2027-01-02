@@ -7,6 +7,9 @@ async function updateHomeNavigation() {
 
     if (!session?.user) return;
 
+    window.location.assign(new URL(ROUTES.dashboard, APP_URL).toString());
+    return;
+
     document.querySelectorAll("[data-login-link]").forEach((link) => {
       link.href = ROUTES.dashboard;
       link.textContent = "Dashboard";
