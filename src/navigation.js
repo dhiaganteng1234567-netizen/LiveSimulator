@@ -2,6 +2,7 @@ import { getCurrentSession } from "./auth.js";
 import { loadPlayerData } from "./player-data.js";
 import { getCountry } from "./countries.js";
 import { gameRows, getMyResources, gameNumber } from "./game-api.js";
+import { applyGameLanguage } from "./i18n.js";
 
 const ITEMS = [
   ["⌂", "Dashboard", "/dashboard/"],
@@ -48,7 +49,14 @@ async function refreshWallet(session) {
   if (!balance || !wallet || !session?.user) return;
   try {
     const resources = await getMyResources(session);
-    balance.textContent = gameNumber(resources.gold_coins);
+    const nextBalance = gameNumber(resources.gold_coins);
+    if (balance.textContent !== nextBalance) {
+      balance.textContent = nextBalance;
+      wallet.classList.remove("ls-wallet-updated");
+      void wallet.offsetWidth;
+      wallet.classList.add("ls-wallet-updated");
+      window.setTimeout(() => wallet.classList.remove("ls-wallet-updated"), 700);
+    }
     wallet.dataset.loaded = "true";
     wallet.title = gameNumber(resources.gold_coins) + " Koin Emas";
   } catch (error) {
@@ -87,6 +95,9 @@ function buildNavigation() {
     settings.textContent = "⚙";
     actions.appendChild(settings);
   }
+  document.querySelectorAll('a[href="/settings/"]').forEach((item) => {
+    if (!item.classList.contains("ls-settings-button")) item.remove();
+  });
 
   document.querySelectorAll("[data-sound-toggle], .sound-button").forEach((item) => item.remove());
 
@@ -107,7 +118,6 @@ function buildNavigation() {
             '<span class="ls-menu-icon">' + item[0] + '</span><span>' + item[1] + '</span><span class="ls-menu-arrow">›</span></a>';
         }).join("") +
       '</nav>' +
-      '<a class="ls-menu-settings" href="/settings/"><span>⚙</span> Pengaturan akun</a>' +
     '</aside>';
   document.body.appendChild(overlay);
 
@@ -148,7 +158,7 @@ async function applyLanguage(session) {
     const language = preference.language_mode === "manual"
       ? (preference.language || "en")
       : automaticLanguage;
-    document.documentElement.lang = language;
+    applyGameLanguage(language);
     document.documentElement.dataset.language = language;
     document.documentElement.dataset.languageMode = preference.language_mode || "auto";
     window.LIFE_SIMULATOR_LANGUAGE = language;
@@ -173,6 +183,7 @@ async function initNavigation() {
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("ls:wallet-refresh", refresh);
+    window.setInterval(refresh, 3000);
   } catch {
     document.documentElement.lang = "id";
   }
