@@ -1,41 +1,15 @@
-import { getCurrentSession, logout } from "./auth.js";
+import { getCurrentSession } from "./auth.js";
 import { APP_URL, ROUTES } from "./config.js";
 
-async function updateHomeNavigation() {
+async function redirectAuthenticatedHome() {
   try {
     const session = await getCurrentSession();
-
-    if (!session?.user) return;
-
-    window.location.assign(new URL(ROUTES.dashboard, APP_URL).toString());
-    return;
-
-    document.querySelectorAll("[data-login-link]").forEach((link) => {
-      link.href = ROUTES.dashboard;
-      link.textContent = "Dashboard";
-    });
-
-    document.querySelectorAll("[data-register-link]").forEach((link) => {
-      link.href = "#logout";
-      link.textContent = "Keluar";
-
-      link.addEventListener("click", async (event) => {
-        event.preventDefault();
-
-        link.textContent = "Keluar...";
-
-        try {
-          await logout();
-        } finally {
-          window.location.assign(
-            new URL(ROUTES.home, APP_URL).toString()
-          );
-        }
-      });
-    });
+    if (session?.user) {
+      window.location.replace(new URL(ROUTES.dashboard, APP_URL).toString());
+    }
   } catch {
-    // Visitors can still explore the public landing page.
+    // Keep the public landing page available if session refresh is offline.
   }
 }
 
-updateHomeNavigation();
+redirectAuthenticatedHome();
