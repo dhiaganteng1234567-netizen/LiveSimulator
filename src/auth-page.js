@@ -66,6 +66,10 @@ function friendlyError(error) {
     );
   }
 
+  if (raw === "CLOSED_BETA_CODE_REQUIRED") {
+    return "Kode Closed Beta salah atau belum dimasukkan. Periksa kembali kode aksesmu.";
+  }
+
   if (raw === "USERNAME_ALREADY_EXISTS") {
     return "Username sudah digunakan. Gunakan username lain.";
   }
@@ -193,7 +197,7 @@ async function redirectIfLoggedIn() {
     const session = await getCurrentSession();
 
     if (session?.user) {
-      navigate(ROUTES.dashboard);
+      navigate(ROUTES.characterCreation);
       return true;
     }
   } catch {
