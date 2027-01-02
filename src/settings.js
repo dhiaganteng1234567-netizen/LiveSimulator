@@ -3,7 +3,8 @@ import { loadPlayerData } from "./player-data.js";
 import { initSoundEffects } from "./sound.js";
 import { APP_URL, ROUTES } from "./config.js";
 import { getCountry } from "./countries.js";
-import { gameRows, gameRequest } from "./game-api.js";
+import { gameRows, gameRPC } from "./game-api.js";
+import { applyGameLanguage } from "./i18n.js";
 
 function navigate(path) { location.assign(new URL(path, APP_URL).toString()); }
 function initials(value) {
@@ -50,14 +51,13 @@ async function initializeSettings() {
     const button=document.querySelector("#save-language");
     button.disabled=true;button.textContent="Menyimpan...";
     try{
-      const response=await gameRequest(session,"/rest/v1/player_preferences?user_id=eq."+id,{
-        method:"PATCH",
-        headers:{"Content-Type":"application/json","Prefer":"return=representation"},
-        body:JSON.stringify({language:selectedLanguage,language_mode:selectedMode,updated_at:new Date().toISOString()})
+      const appliedLanguage=await gameRPC(session,"set_my_language",{
+        p_language:selectedLanguage,
+        p_mode:selectedMode
       });
-      if(!Array.isArray(response)||response.length!==1)throw new Error("Preferensi bahasa tidak berhasil disimpan.");
-      document.documentElement.lang=selectedLanguage;
-      status.textContent="Bahasa tersimpan. Pilihan akan diterapkan pada halaman yang mendukung terjemahan.";
+      applyGameLanguage(appliedLanguage || selectedLanguage);
+      document.documentElement.dataset.languageMode=selectedMode;
+      status.textContent="Bahasa tersimpan dan diterapkan ke antarmuka permainan.";
       button.textContent="Tersimpan";
     }catch(error){status.textContent=error.message || "Gagal menyimpan bahasa.";button.textContent="Coba lagi";}
     finally{button.disabled=false;}
