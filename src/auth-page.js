@@ -197,7 +197,7 @@ async function redirectIfLoggedIn() {
     const session = await getCurrentSession();
 
     if (session?.user) {
-      navigate(ROUTES.dashboard);
+      navigate(ROUTES.home);
       return true;
     }
   } catch {
@@ -246,11 +246,11 @@ async function initializeLogin() {
       await loginWithPassword(email, password);
 
       setNotice(
-        "Login berhasil. Membuka dashboard...",
+        "Login berhasil. Kembali ke halaman utama. Tekan Dashboard untuk masuk.",
         "success"
       );
 
-      navigate(ROUTES.dashboard);
+      navigate(ROUTES.home);
 
     } catch (error) {
       setNotice(
@@ -444,7 +444,7 @@ async function initializeRegister() {
         "success"
       );
 
-      navigate(ROUTES.dashboard);
+      navigate(ROUTES.home);
 
     } catch (error) {
       setNotice(
