@@ -359,14 +359,14 @@ function translateValue(value, language) {
     translated = translated
       .replace(/Koin Emas/g, "Gold Coins")
       .replace(/energi/g, "energy")
-      .replace(/(\\d[\\d.,]*) properti/g, "$1 properties")
-      .replace(/(\\d[\\d.,]*) aset/g, "$1 assets");
+      .replace(/(\d[\d.,]*) properti/g, "$1 properties")
+      .replace(/(\d[\d.,]*) aset/g, "$1 assets");
   } else if (language === "tr") {
     translated = translated
       .replace(/Koin Emas/g, "Altın")
       .replace(/energi/g, "enerji")
-      .replace(/(\\d[\\d.,]*) properti/g, "$1 gayrimenkul")
-      .replace(/(\\d[\\d.,]*) aset/g, "$1 varlık");
+      .replace(/(\d[\d.,]*) properti/g, "$1 gayrimenkul")
+      .replace(/(\d[\d.,]*) aset/g, "$1 varlık");
   }
   return value.replace(trimmed, translated);
 }
