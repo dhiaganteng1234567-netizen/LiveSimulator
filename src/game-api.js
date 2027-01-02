@@ -49,9 +49,13 @@ export async function gameRPC(session, functionName, args = {}) {
   );
 
   if (typeof window !== "undefined" && functionName !== "get_my_resources") {
-    window.dispatchEvent(new CustomEvent("ls:wallet-refresh", {
-      detail: { source: functionName }
-    }));
+    const update = { source: functionName, at: Date.now() };
+    window.dispatchEvent(new CustomEvent("ls:wallet-refresh", { detail: update }));
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel("ls-wallet-updates");
+      channel.postMessage(update);
+      channel.close();
+    }
   }
   return result;
 }
