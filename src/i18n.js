@@ -334,7 +334,18 @@ function translateValue(value, language) {
   const trimmed = value.trim();
   if (!trimmed) return value;
   const source = REVERSE[trimmed] || trimmed;
-  const translated = DICTIONARY[source]?.[language] || source;
+  let translated = DICTIONARY[source]?.[language] || source;
+  if (language === "en") {
+    translated = translated
+      .replace(/Koin Emas/g, "Gold Coins")
+      .replace(/energi/g, "energy")
+      .replace(/XP menuju level berikutnya/g, "XP to the next level");
+  } else if (language === "tr") {
+    translated = translated
+      .replace(/Koin Emas/g, "Altın")
+      .replace(/energi/g, "enerji")
+      .replace(/XP menuju level berikutnya/g, "XP sonraki seviyeye");
+  }
   return value.replace(trimmed, translated);
 }
 
