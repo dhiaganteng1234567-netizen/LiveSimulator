@@ -48,7 +48,7 @@ export async function gameRPC(session, functionName, args = {}) {
     }
   );
 
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && functionName !== "get_my_resources") {
     window.dispatchEvent(new CustomEvent("ls:wallet-refresh", {
       detail: { source: functionName }
     }));
