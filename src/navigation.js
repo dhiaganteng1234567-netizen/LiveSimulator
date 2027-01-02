@@ -1,7 +1,7 @@
 import { getCurrentSession } from "./auth.js";
 import { loadPlayerData } from "./player-data.js";
 import { getCountry } from "./countries.js";
-import { gameRows } from "./game-api.js";
+import { gameRows, getMyResources, gameNumber } from "./game-api.js";
 
 const ITEMS = [
   ["⌂", "Dashboard", "/dashboard/"],
@@ -28,9 +28,42 @@ function addStyles() {
   document.head.appendChild(link);
 }
 
+function buildWallet(topbar) {
+  if (!topbar || document.querySelector("#ls-wallet-display")) return;
+  const actions = topbar.querySelector(".topbar-actions");
+  if (!actions) return;
+
+  const wallet = document.createElement("a");
+  wallet.id = "ls-wallet-display";
+  wallet.className = "ls-wallet-display";
+  wallet.href = "/banking/";
+  wallet.setAttribute("aria-label", "Saldo Koin Emas. Buka Banking.");
+  wallet.innerHTML = '<span class="ls-wallet-coin" aria-hidden="true">✦</span><span class="ls-wallet-copy"><small>KOIN EMAS</small><strong id="ls-wallet-balance">Memuat...</strong></span><span class="ls-wallet-arrow" aria-hidden="true">↗</span>';
+  actions.prepend(wallet);
+}
+
+async function refreshWallet(session) {
+  const balance = document.querySelector("#ls-wallet-balance");
+  const wallet = document.querySelector("#ls-wallet-display");
+  if (!balance || !wallet || !session?.user) return;
+  try {
+    const resources = await getMyResources(session);
+    balance.textContent = gameNumber(resources.gold_coins);
+    wallet.dataset.loaded = "true";
+    wallet.title = gameNumber(resources.gold_coins) + " Koin Emas";
+  } catch (error) {
+    balance.textContent = "Tidak tersedia";
+    wallet.title = error?.message || "Saldo gagal dimuat";
+    wallet.dataset.error = "true";
+  }
+}
+
 function buildNavigation() {
   const topbar = document.querySelector(".game-topbar");
-  if (!topbar || document.querySelector("#ls-menu-button")) return;
+  if (!topbar) return;
+
+  buildWallet(topbar);
+  if (document.querySelector("#ls-menu-button")) return;
 
   const title = topbar.querySelector(".topbar-title");
   if (title) {
@@ -55,9 +88,7 @@ function buildNavigation() {
     actions.appendChild(settings);
   }
 
-  document.querySelectorAll("[data-sound-toggle], .sound-button").forEach((item) => {
-    item.remove();
-  });
+  document.querySelectorAll("[data-sound-toggle], .sound-button").forEach((item) => item.remove());
 
   const overlay = document.createElement("div");
   overlay.id = "ls-menu-overlay";
@@ -89,17 +120,12 @@ function buildNavigation() {
     button?.setAttribute("aria-expanded", "false");
     document.body.classList.remove("ls-menu-open");
   }
-
   function openMenu() {
     overlay.hidden = false;
     button?.setAttribute("aria-expanded", "true");
     document.body.classList.add("ls-menu-open");
   }
-
-  button?.addEventListener("click", () => {
-    if (overlay.hidden) openMenu();
-    else closeMenu();
-  });
+  button?.addEventListener("click", () => overlay.hidden ? openMenu() : closeMenu());
   closeButton.addEventListener("click", closeMenu);
   backdrop.addEventListener("click", closeMenu);
   document.addEventListener("keydown", (event) => {
@@ -107,9 +133,8 @@ function buildNavigation() {
   });
 }
 
-async function applyLanguage() {
+async function applyLanguage(session) {
   try {
-    const session = await getCurrentSession();
     if (!session?.user) return;
     const data = await loadPlayerData(session);
     const id = encodeURIComponent(session.user.id);
@@ -132,6 +157,25 @@ async function applyLanguage() {
   }
 }
 
-addStyles();
-buildNavigation();
-applyLanguage();
+async function initNavigation() {
+  addStyles();
+  buildNavigation();
+  try {
+    const session = await getCurrentSession();
+    if (!session?.user) return;
+    await Promise.all([applyLanguage(session), refreshWallet(session)]);
+    let walletBusy = false;
+    const refresh = async () => {
+      if (walletBusy || document.visibilityState === "hidden") return;
+      walletBusy = true;
+      try { await refreshWallet(session); } finally { walletBusy = false; }
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("ls:wallet-refresh", refresh);
+  } catch {
+    document.documentElement.lang = "id";
+  }
+}
+
+initNavigation();
