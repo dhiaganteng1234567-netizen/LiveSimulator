@@ -3,6 +3,10 @@ import {
   parseSupabaseResponse
 } from "./supabase.js";
 
+const walletChannel = typeof BroadcastChannel !== "undefined"
+  ? new BroadcastChannel("ls-wallet-updates")
+  : null;
+
 export async function gameRequest(session, path, options = {}) {
   if (!session?.access_token) {
     throw new Error("Sesi pemain tidak valid.");
@@ -51,11 +55,7 @@ export async function gameRPC(session, functionName, args = {}) {
   if (typeof window !== "undefined" && functionName !== "get_my_resources") {
     const update = { source: functionName, at: Date.now() };
     window.dispatchEvent(new CustomEvent("ls:wallet-refresh", { detail: update }));
-    if (typeof BroadcastChannel !== "undefined") {
-      const channel = new BroadcastChannel("ls-wallet-updates");
-      channel.postMessage(update);
-      channel.close();
-    }
+    walletChannel?.postMessage(update);
   }
   return result;
 }
