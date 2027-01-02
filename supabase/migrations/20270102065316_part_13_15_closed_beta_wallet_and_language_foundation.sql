@@ -112,6 +112,3 @@ begin
     return new;
 end;
 $function$;
-
-revoke all on function public.enforce_closed_beta_signup() from public, anon, authenticated;
-revoke all on function public.handle_new_player_resources() from public, anon, authenticated;
