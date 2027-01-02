@@ -385,7 +385,7 @@ async function initializeRegister() {
     const confirmation = String(
       values.get("confirm_password") || ""
     );
-    const closedBetaCode = String(values.get("closed_beta_code") || "").trim();
+    const closedBetaCode = String(values.get("closed_beta_code") || "").trim().toUpperCase();
 
     if (closedBeta && !closedBetaCode) {
       setNotice("Masukkan kode akses Closed Beta.");
