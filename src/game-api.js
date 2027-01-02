@@ -38,19 +38,22 @@ export async function gameRPC(session, functionName, args = {}) {
     throw new Error("Nama fungsi server tidak valid.");
   }
 
-  return gameRequest(
+  const result = await gameRequest(
     session,
     `/rest/v1/rpc/${functionName}`,
     {
       method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(args)
     }
   );
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("ls:wallet-refresh", {
+      detail: { source: functionName }
+    }));
+  }
+  return result;
 }
 
 export async function gameRows(session, path) {
