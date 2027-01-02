@@ -440,7 +440,7 @@ async function initializeRegister() {
       });
 
       setNotice(
-        "Akun berhasil dibuat. Mengarahkan ke pembuatan karakter...",
+        "Akun berhasil dibuat. Mengarahkan ke dashboard...",
         "success"
       );
 
