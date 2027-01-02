@@ -10,6 +10,7 @@ const logoutButton = document.querySelector("#logout-button");
 let session = null;
 let resources = null;
 let busy = false;
+let bankAccountBalance = 0;
 
 const labels = {
   banking: ["Banking", "Kelola Koin Emas, rekening, dan transaksi."],
@@ -43,6 +44,7 @@ async function loadBanking() {
     gameRows(session, "/rest/v1/economy_transactions?select=transaction_type,amount,description,created_at&user_id=eq." + id + "&order=created_at.desc&limit=30")
   ]);
   const account = bank[0] || { account_number: "Belum tersedia", balance: 0 };
+  bankAccountBalance = Number(account.balance || 0);
   root.innerHTML =
     '<section class="game-page-hero"><span class="section-kicker">PERSONAL FINANCE</span><h2>Banking</h2><p>Rekening dan dompet virtual. Semua perpindahan saldo diproses oleh fungsi database yang memeriksa kepemilikan dan saldo.</p></section>' +
     '<div class="game-page-grid">' +
@@ -60,9 +62,40 @@ async function loadBanking() {
     await runAction(() => gameRPC(session, "bank_transfer", {p_recipient_username:String(f.get("username")).trim(),p_amount:Number(f.get("amount"))}), "Transfer berhasil.");
   });
 }
+async function validateWalletAmount(amount, action) {
+  await refreshResources();
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    notify("Masukkan jumlah Koin Emas berupa bilangan bulat lebih dari 0.", true);
+    return false;
+  }
+  if (amount > resources.gold_coins) {
+    notify("Saldo dompet tidak cukup. Kamu memiliki " + gameGold(resources.gold_coins) + ".", true);
+    return false;
+  }
+  return true;
+}
+
 async function transferForm(event, rpc, key) {
-  event.preventDefault(); const amount = Number(new FormData(event.currentTarget).get("amount"));
-  await runAction(() => gameRPC(session, rpc, {[key]:amount}), "Transaksi berhasil.");
+  event.preventDefault();
+  const amount = Number(new FormData(event.currentTarget).get("amount"));
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    notify("Masukkan jumlah Koin Emas berupa bilangan bulat lebih dari 0.", true);
+    return;
+  }
+
+  if (rpc === "bank_deposit") {
+    if (!await validateWalletAmount(amount, "deposit")) return;
+  } else if (rpc === "bank_withdraw") {
+    const id = encodeURIComponent(session.user.id);
+    const accounts = await gameRows(session, "/rest/v1/player_bank_accounts?select=balance&user_id=eq." + id);
+    bankAccountBalance = Number(accounts[0]?.balance || 0);
+    if (amount > bankAccountBalance) {
+      notify("Saldo rekening bank tidak cukup. Saldo bank kamu " + gameGold(bankAccountBalance) + ".", true);
+      return;
+    }
+  }
+
+  await runAction(() => gameRPC(session, rpc, {[key]:amount}), rpc === "bank_deposit" ? "Setoran berhasil." : "Penarikan berhasil.");
 }
 async function loadBusiness() {
   await refreshResources();
