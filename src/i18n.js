@@ -159,6 +159,26 @@ const DICTIONARY = {
   "Portofoliomu masih kosong. Beli properti pertama dari pasar di bawah.": {en:"Your portfolio is empty. Buy your first property from the market below.",tr:"Portföyün boş. Aşağıdaki pazardan ilk gayrimenkulünü satın al."},
   "Berhasil": {en:"Success",tr:"Başarılı"},
   "Gagal": {en:"Failed",tr:"Başarısız"},
+  "Aksi gagal. Periksa koneksi lalu coba lagi.": {en:"Action failed. Check your connection and try again.",tr:"İşlem başarısız. Bağlantını kontrol edip tekrar dene."},
+  "Jumlah harus berupa bilangan bulat lebih dari 0 Koin Emas.": {en:"Amount must be a whole number greater than 0 Gold Coins.",tr:"Tutar 0'dan büyük tam sayı Altın olmalıdır."},
+  "Jumlah harus berupa bilangan bulat antara 1–30.": {en:"Amount must be a whole number between 1 and 30.",tr:"Tutar 1 ile 30 arasında tam sayı olmalıdır."},
+  "Username penerima harus 3–20 karakter: huruf kecil, angka, atau garis bawah.": {en:"Recipient username must be 3–20 characters: lowercase letters, numbers, or underscores.",tr:"Alıcı kullanıcı adı 3–20 karakter olmalı: küçük harf, rakam veya alt çizgi."},
+  "Transfer berhasil.": {en:"Transfer completed.",tr:"Transfer tamamlandı."},
+  "Sesi kerja perusahaan selesai.": {en:"Company work session completed.",tr:"Şirket çalışma oturumu tamamlandı."},
+  "Kontrak karyawan telah diakhiri.": {en:"Employee contract ended.",tr:"Çalışan sözleşmesi sona erdi."},
+  "Perusahaan berhasil didirikan.": {en:"Company established successfully.",tr:"Şirket başarıyla kuruldu."},
+  "Keuntungan berhasil ditarik.": {en:"Profits withdrawn successfully.",tr:"Kâr başarıyla çekildi."},
+  "Permintaan rekrutmen berhasil diproses.": {en:"Hiring request processed successfully.",tr:"İşe alım talebi başarıyla işlendi."},
+  "Kamu keluar dari perusahaan.": {en:"You left the company.",tr:"Şirketten ayrıldın."},
+  "Properti berhasil dibeli.": {en:"Property purchased successfully.",tr:"Gayrimenkul başarıyla satın alındı."},
+  "Properti berhasil dijual.": {en:"Property sold successfully.",tr:"Gayrimenkul başarıyla satıldı."},
+  "Kamu belum bekerja di perusahaan pemain lain.": {en:"You are not employed by another player's company.",tr:"Başka bir oyuncunun şirketinde çalışmıyorsun."},
+  "Energi minimal 10 diperlukan untuk menjalankan sesi kerja.": {en:"At least 10 energy is required to start a work session.",tr:"Çalışma oturumu başlatmak için en az 10 enerji gerekir."},
+  "Maksimal tersedia:": {en:"Maximum available:",tr:"Kullanılabilir maksimum:"},
+  "Bahasa tersimpan dan diterapkan ke antarmuka permainan.": {en:"Language saved and applied across the game interface.",tr:"Dil kaydedildi ve oyun arayüzüne uygulandı."},
+  "Regenerasi 1 energi per menit": {en:"Regenerates 1 energy per minute",tr:"Dakikada 1 enerji yeniler"},
+  "XP menuju level berikutnya": {en:"XP to the next level",tr:"XP sonraki seviyeye"},
+  "Kembangkan kehidupanmu melalui pendidikan, karier, keterampilan, dan aktivitas lainnya.": {en:"Develop your life through education, career, skills, and other activities.",tr:"Eğitim, kariyer, beceriler ve diğer etkinliklerle hayatını geliştir."},
 
   "Kembangkan kehidupanmu melalui pendidikan, karier, keterampilan, dan aktivitas lainnya.": {en:"Develop your life through education, career, skills, and other activities.",tr:"Eğitim, kariyer, beceriler ve diğer etkinliklerle hayatını geliştir."},
   "Profil →": {en:"Profile →",tr:"Profil →"},
@@ -339,12 +359,14 @@ function translateValue(value, language) {
     translated = translated
       .replace(/Koin Emas/g, "Gold Coins")
       .replace(/energi/g, "energy")
-      .replace(/XP menuju level berikutnya/g, "XP to the next level");
+      .replace(/(\\d[\\d.,]*) properti/g, "$1 properties")
+      .replace(/(\\d[\\d.,]*) aset/g, "$1 assets");
   } else if (language === "tr") {
     translated = translated
       .replace(/Koin Emas/g, "Altın")
       .replace(/energi/g, "enerji")
-      .replace(/XP menuju level berikutnya/g, "XP sonraki seviyeye");
+      .replace(/(\\d[\\d.,]*) properti/g, "$1 gayrimenkul")
+      .replace(/(\\d[\\d.,]*) aset/g, "$1 varlık");
   }
   return value.replace(trimmed, translated);
 }
