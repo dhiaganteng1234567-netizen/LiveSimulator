@@ -164,7 +164,7 @@ async function applyLanguage(session) {
     );
     const preference = preferences[0] || { language_mode: "auto" };
     const country = getCountry(data.character?.nationality);
-    const automaticLanguage = country.code === "ID" ? "id" : country.code === "TR" ? "tr" : "en";
+    const automaticLanguage = country.code === "ID" ? "id" : country.code === "TR" ? "tr" : country.code ? "en" : (preference.language || "id");
     const language = preference.language_mode === "manual"
       ? (preference.language || "en")
       : automaticLanguage;
