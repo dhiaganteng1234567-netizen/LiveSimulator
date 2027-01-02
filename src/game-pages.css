@@ -126,3 +126,24 @@
 .bank-transaction-main small{margin-top:4px;color:#8fa5c1;font-size:8px;line-height:1.5}
 .bank-transaction-row>b{flex:0 0 auto;color:#f0d49b;font-size:9px;text-align:right}
 .game-card-description{margin:0 0 8px!important;color:#91a6c1!important;font-size:10px!important;line-height:1.65!important}
+
+
+/* Part 10-12 interaction polish */
+.business-team-list{display:grid;gap:8px;margin:10px 0}
+.business-team-row{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(5,13,25,.32)}
+.business-team-row>div{min-width:0;flex:1}
+.business-team-row strong,.business-team-row small{display:block}
+.business-team-row strong{font-size:10px;overflow-wrap:anywhere}
+.business-team-row small{margin-top:5px;color:#91a6c1;font-size:8px;line-height:1.5;overflow-wrap:anywhere}
+.game-page-button.compact{min-height:32px;padding:0 10px;font-size:9px;flex:0 0 auto}
+.game-page-empty.compact-empty{padding:12px;font-size:9px}
+.property-owned-card .compact{margin-left:auto}
+.property-owned-card{flex-wrap:wrap}
+.property-owned-card>div{flex:1 1 120px}
+.property-owned-card .compact{max-width:100%}
+@media(max-width:430px){
+ .business-team-row{align-items:flex-start;flex-direction:column}
+ .business-team-row .game-page-button{width:100%}
+ .property-owned-card{align-items:flex-start}
+ .property-owned-card .compact{width:100%;margin-left:48px}
+}
